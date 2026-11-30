@@ -1656,12 +1656,24 @@ function handleHashRoute() {
   }
 
   if (hash.startsWith('#catalog/')) {
-    const code = hash.replace('#catalog/', '').trim().toLowerCase();
+    const rawPart = hash.replace('#catalog/', '').trim();
+    const [rawCode, rawQuery] = rawPart.split('?');
+    const code = (rawCode || '').trim().toLowerCase();
     const cat = state.catalogs.find(c => c.code.toLowerCase() === code || c.id.toLowerCase() === code);
     
     if (cat) {
       state.activePdpCatalog = cat;
-      state.activePdpDesignIndex = 0;
+      let startDesignIdx = 0;
+      if (rawQuery) {
+        const hashParams = new URLSearchParams(rawQuery);
+        const targetColor = (hashParams.get('color') || '').trim().toLowerCase();
+        if (targetColor) {
+          const colorways = getColorwayDesigns(cat);
+          const foundIdx = colorways.findIndex(d => String(d.code || '').toLowerCase() === targetColor);
+          if (foundIdx >= 0) startDesignIdx = foundIdx;
+        }
+      }
+      state.activePdpDesignIndex = startDesignIdx;
       state.activePdpImageIndex = 0;
       state.activePdpShoot = state.currentShoot;
       state.activePdpTab = 'specs';
@@ -1864,50 +1876,55 @@ function renderPdpColorSwatches() {
   if (!cat) return;
 
   const container = document.getElementById('pdpColorSwatchesContainer');
-  if (!container) return;
+  const mobileQuickEl = document.getElementById('pdpMobileQuickColors');
+  if (!container && !mobileQuickEl) return;
 
   const colorways = getColorwayDesigns(cat);
   const catStock = window.vellumAdapter ? window.vellumAdapter.getCatalogStock(cat.id) : 'in_stock';
 
-  const coverButtonHtml = '';
-
-  const swatchesHtml = colorways.map((d, idx) => {
+  const buildSwatchHtml = (d, idx, isCompactMobile) => {
     const isSelected = idx === state.activePdpDesignIndex;
     const colorObj = getAccurateColor(d.color, d.colorHex);
     const isColorSold = window.vellumAdapter && window.vellumAdapter.getColorStock(cat.id, d.code) === 'sold_out';
     const numPhotos = (d.imageUrls && d.imageUrls.length) || 1;
-    
-    const activeClass = isSelected 
-      ? 'border-amber-600 bg-amber-50/90 shadow-md ring-2 ring-amber-500/50 scale-102 font-bold text-stone-900' 
+    const thumbUrl = d.heroImageUrl || (d.imageUrls && d.imageUrls[0]) || cat.heroImageUrl;
+
+    const activeClass = isSelected
+      ? 'border-amber-600 bg-amber-50 shadow-md ring-2 ring-amber-500/40 font-bold text-stone-900'
       : 'border-stone-200 bg-white text-stone-600 hover:border-amber-300 hover:bg-stone-50';
 
     return `
       <button 
         type="button"
         onclick="selectPdpDesign(${idx})" 
-        class="swatch-btn ${isColorSold ? 'is-sold-out' : ''} inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl border-2 transition-all ${activeClass}"
+        class="swatch-btn ${isColorSold ? 'is-sold-out' : ''} ${isCompactMobile ? 'shrink-0' : ''} inline-flex items-center gap-2 px-2.5 py-1.5 rounded-2xl border-2 transition-all ${activeClass}"
         title="${d.code} — ${colorObj.label}"
       >
+        <img src="${thumbUrl}" referrerpolicy="no-referrer" alt="${colorObj.label}" class="w-6 h-7 rounded-lg object-cover object-top border border-stone-200 shrink-0" onerror="this.style.display='none'">
         <span 
-          class="w-4 h-4 rounded-full border border-black/15 shadow-xs shrink-0 flex items-center justify-center"
+          class="w-3.5 h-3.5 rounded-full border border-black/15 shadow-xs shrink-0 flex items-center justify-center"
           style="background-color: ${colorObj.hex};"
         >
           ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-white shadow-xs"></span>' : ''}
         </span>
         <span class="text-xs font-mono font-bold">${d.code}</span>
-        <span class="text-[11px] font-medium truncate max-w-[85px]">${colorObj.label}</span>
-        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-stone-100 text-stone-500 font-bold shrink-0">${numPhotos}📷</span>
+        <span class="text-[11px] font-medium truncate max-w-[80px]">${colorObj.label}</span>
+        ${!isCompactMobile ? `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-stone-100 text-stone-500 font-bold shrink-0">${numPhotos}📷</span>` : ''}
       </button>
     `;
-  }).join('');
+  };
 
-  container.innerHTML = `<div class="flex items-center gap-2 flex-wrap pt-1">${swatchesHtml}</div>`;
+  if (container) {
+    container.innerHTML = `<div class="flex items-center gap-2 flex-wrap pt-1">${colorways.map((d, i) => buildSwatchHtml(d, i, false)).join('')}</div>`;
+  }
+  if (mobileQuickEl) {
+    mobileQuickEl.innerHTML = colorways.map((d, i) => buildSwatchHtml(d, i, true)).join('');
+  }
 
   const activeDesign = colorways[state.activePdpDesignIndex] || (cat.designs && cat.designs[0]) || {};
   const activeColorObj = getAccurateColor(activeDesign.color, activeDesign.colorHex);
   const isCurrentColorSold = window.vellumAdapter && window.vellumAdapter.getColorStock(cat.id, activeDesign.code) === 'sold_out';
-  const numCurrentPhotos = (activeDesign.imageUrls && activeDesign.imageUrls.length) || 1;
-  
+
   let statusBadge = '<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-200">🟢 In Stock</span>';
   if (catStock === 'temp_out_of_stock') {
     statusBadge = '<span class="text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full font-bold border border-amber-300">⏳ Weaving in Progress (3–5 Days)</span>';
@@ -1920,6 +1937,10 @@ function renderPdpColorSwatches() {
   const labelEl = document.getElementById('pdpSelectedColorLabel');
   if (labelEl) {
     labelEl.innerHTML = `<span class="font-bold text-stone-900">${activeDesign.code || '101'} — ${activeColorObj.label}</span> ${statusBadge}`;
+  }
+  const mobLabelEl = document.getElementById('pdpMobileSelectedColorLabel');
+  if (mobLabelEl) {
+    mobLabelEl.textContent = `${activeDesign.code || '101'} — ${activeColorObj.label}`;
   }
 }
 
@@ -1980,14 +2001,42 @@ function updatePdpGallery() {
   if (countLabel) {
     countLabel.textContent = `${realUrls.length} HD Photos Available`;
   }
+
+  // Update View Indicator, Arrow Visibility & Floating Dots
+  const indicator = document.getElementById('pdpAngleIndicator');
+  if (indicator) {
+    indicator.textContent = `View ${state.activePdpImageIndex + 1} of ${realUrls.length}`;
+  }
+  const prevBtn = document.getElementById('pdpPrevArrowBtn');
+  const nextBtn = document.getElementById('pdpNextArrowBtn');
+  if (prevBtn && nextBtn) {
+    if (realUrls.length > 1) {
+      prevBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+    } else {
+      prevBtn.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+    }
+  }
+  const dotStrip = document.getElementById('pdpDotStrip');
+  if (dotStrip) {
+    if (realUrls.length > 1) {
+      dotStrip.classList.remove('hidden');
+      dotStrip.innerHTML = realUrls.map((_, i) => `
+        <button type="button" onclick="selectPdpAngle(${i})" aria-label="View ${i + 1}" class="h-1.5 rounded-full transition-all ${i === state.activePdpImageIndex ? 'w-5 bg-amber-400' : 'w-1.5 bg-white/60 hover:bg-white'}"></button>
+      `).join('');
+    } else {
+      dotStrip.classList.add('hidden');
+    }
+  }
+
   if (thumbStrip) {
-    
     thumbStrip.innerHTML = realUrls.map((imgUrl, i) => {
       const isSelected = i === state.activePdpImageIndex;
       const borderClass = isSelected ? 'border-amber-600 ring-2 ring-amber-500/40 scale-105 shadow-md' : 'border-amber-200 opacity-75 hover:opacity-100';
 
       return `
-        <div onclick="selectPdpAngle(${i})" class="flex-shrink-0 w-20 aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer border-2 transition-all relative group bg-white ${borderClass}">
+        <div onclick="selectPdpAngle(${i})" class="flex-shrink-0 w-14 sm:w-16 aspect-[3/4] rounded-xl overflow-hidden cursor-pointer border-2 transition-all relative group bg-white ${borderClass}">
           <img 
             src="${imgUrl}" 
             referrerpolicy="no-referrer"
@@ -1995,14 +2044,141 @@ function updatePdpGallery() {
             class="w-full h-full object-cover object-top"
             onerror="this.onerror=null; this.src='assets/saurashtra-sarees-logo.jpg';"
           >
-          <span class="absolute bottom-1.5 left-1.5 right-1.5 bg-stone-900/85 backdrop-blur-xs text-[9px] text-white font-mono font-bold text-center rounded py-0.5 truncate px-1">
-            View ${i+1}
+          <span class="absolute bottom-1 left-1 right-1 bg-stone-900/85 backdrop-blur-xs text-[8px] text-white font-mono font-bold text-center rounded py-0.5 truncate px-0.5">
+            ${i+1}
           </span>
         </div>
       `;
     }).join('');
   }
+
+  // Preload next & previous angles in background for instant switching
+  if (realUrls.length > 1) {
+    const nextIdx = (state.activePdpImageIndex + 1) % realUrls.length;
+    const prevIdx = (state.activePdpImageIndex - 1 + realUrls.length) % realUrls.length;
+    [realUrls[nextIdx], realUrls[prevIdx]].forEach(u => {
+      if (u) { const pre = new Image(); pre.referrerPolicy = 'no-referrer'; pre.src = u; }
+    });
+  }
+
+  // Keep Lightbox synchronized if open
+  const lbModal = document.getElementById('pdpLightboxModal');
+  if (lbModal && !lbModal.classList.contains('hidden')) {
+    const lbImg = document.getElementById('pdpLightboxImg');
+    const lbCount = document.getElementById('lightboxCounter');
+    const lbTitle = document.getElementById('lightboxTitle');
+    const colorObj = getAccurateColor(activeDesign.color, activeDesign.colorHex);
+    if (lbImg && currentImgUrl) lbImg.src = currentImgUrl;
+    if (lbCount) lbCount.textContent = `${state.activePdpImageIndex + 1} / ${realUrls.length}`;
+    if (lbTitle) lbTitle.textContent = `${cat.name} • ${activeDesign.code || '101'} — ${colorObj.label}`;
+  }
 }
+
+function getActivePdpImageCount() {
+  const cat = state.activePdpCatalog;
+  if (!cat) return 1;
+  const activeDesign = cat.designs[state.activePdpDesignIndex] || {};
+  return (activeDesign.imageUrls && activeDesign.imageUrls.length) || 1;
+}
+
+function nextPdpAngle() {
+  const total = getActivePdpImageCount();
+  if (total <= 1) return;
+  selectPdpAngle((state.activePdpImageIndex + 1) % total);
+}
+
+function prevPdpAngle() {
+  const total = getActivePdpImageCount();
+  if (total <= 1) return;
+  selectPdpAngle((state.activePdpImageIndex - 1 + total) % total);
+}
+
+let pdpLightboxZoomed = false;
+function openPdpLightbox() {
+  const modal = document.getElementById('pdpLightboxModal');
+  if (!modal) return;
+  pdpLightboxZoomed = false;
+  const img = document.getElementById('pdpLightboxImg');
+  const zBtn = document.getElementById('lightboxZoomBtnText');
+  if (img) img.style.transform = 'scale(1)';
+  if (img) img.classList.replace('cursor-zoom-out', 'cursor-zoom-in');
+  if (zBtn) zBtn.textContent = '2x Zoom';
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  updatePdpGallery();
+  if (window.lucide) lucide.createIcons();
+}
+
+function closePdpLightbox() {
+  const modal = document.getElementById('pdpLightboxModal');
+  if (modal) modal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function toggleLightboxZoom() {
+  const img = document.getElementById('pdpLightboxImg');
+  const zBtn = document.getElementById('lightboxZoomBtnText');
+  if (!img) return;
+  pdpLightboxZoomed = !pdpLightboxZoomed;
+  img.style.transform = pdpLightboxZoomed ? 'scale(1.85)' : 'scale(1)';
+  img.classList.toggle('cursor-zoom-in', !pdpLightboxZoomed);
+  img.classList.toggle('cursor-zoom-out', pdpLightboxZoomed);
+  if (zBtn) zBtn.textContent = pdpLightboxZoomed ? 'Reset Zoom' : '2x Zoom';
+}
+
+function shareCurrentColorLink() {
+  const cat = state.activePdpCatalog;
+  if (!cat) return;
+  const colorways = getColorwayDesigns(cat);
+  const activeDesign = colorways[state.activePdpDesignIndex] || {};
+  const colorObj = getAccurateColor(activeDesign.color, activeDesign.colorHex);
+  const url = `${window.location.origin}${window.location.pathname}${window.location.search}#catalog/${cat.id}?color=${activeDesign.code || '101'}`;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast(`🔗 Copied direct link for ${activeDesign.code} — ${colorObj.label}!`);
+    });
+  } else {
+    prompt('Copy direct colorway link:', url);
+  }
+}
+
+// Swipe & Keyboard Listeners for PDP Gallery & Lightbox
+(function initPdpGalleryGestures() {
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => {
+    const hero = e.target.closest('#pdpHeroContainer, #pdpLightboxModal');
+    if (hero && e.changedTouches && e.changedTouches.length > 0) {
+      touchStartX = e.changedTouches[0].screenX;
+    } else {
+      touchStartX = 0;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (!touchStartX) return;
+    const hero = e.target.closest('#pdpHeroContainer, #pdpLightboxModal');
+    if (!hero || !e.changedTouches || e.changedTouches.length === 0) return;
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    touchStartX = 0;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) nextPdpAngle();
+      else prevPdpAngle();
+    }
+  }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    const pdpScreen = document.getElementById('screenProduct');
+    const lbModal = document.getElementById('pdpLightboxModal');
+    const isPdpOpen = pdpScreen && !pdpScreen.classList.contains('hidden');
+    const isLbOpen = lbModal && !lbModal.classList.contains('hidden');
+    if (!isPdpOpen && !isLbOpen) return;
+
+    if (e.key === 'ArrowRight') nextPdpAngle();
+    else if (e.key === 'ArrowLeft') prevPdpAngle();
+    else if (e.key === 'Escape' && isLbOpen) closePdpLightbox();
+  });
+})();
 
 function selectPdpAngle(angleIdx) {
   state.activePdpImageIndex = angleIdx;

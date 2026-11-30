@@ -22,7 +22,7 @@
   <script src="assets/vendor/html2canvas.min.js"></script>
   
   <!-- Vellum Data Engine (Master Profiles) -->
-  <script src="data-adapter.js?v=20261128-04"></script>
+  <script src="data-adapter.js?v=20261130-01"></script>
   
   <!-- Custom Styles -->
   <link rel="stylesheet" href="styles.css?v=20261128-02">
@@ -414,12 +414,12 @@
       </div>
     </div>
 
-    <!-- Product Layout (Shopify 2-Column Grid) -->
-    <div id="pdpLayoutWrapper" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+    <!-- Product Layout (Balanced Sticky 2-Column Grid) -->
+    <div id="pdpLayoutWrapper" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         
-        <!-- Left: Media Showcase (7 Columns) -->
-        <div class="lg:col-span-7 space-y-4">
+        <!-- Left: Sticky Compact Media Showcase (6 Columns) -->
+        <div class="lg:col-span-6 space-y-3 lg:sticky lg:top-24 lg:self-start">
           
           <!-- Shoot View Selector Pill & Direct Google Drive Folder Routing on PDP -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -442,44 +442,75 @@
             </a>
           </div>
 
-          <!-- Main Zoomable Hero Photo Container -->
-          <div class="relative aspect-[3/4] bg-stone-100 rounded-3xl overflow-hidden border border-amber-200/80 group flex items-center justify-center shadow-lg">
+          <!-- Compact Screen-Fitted Hero Photo Container with Arrows, Swipe & Zoom -->
+          <div id="pdpHeroContainer" class="relative h-[340px] sm:h-[420px] lg:h-[480px] bg-gradient-to-b from-stone-100 to-stone-200/70 rounded-3xl overflow-hidden border border-amber-200/90 group flex items-center justify-center shadow-md select-none">
             <img 
               id="pdpHeroImage" 
               src="" 
               referrerpolicy="no-referrer" 
               alt="Saree View" 
-              class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-108"
+              onclick="openPdpLightbox()"
+              class="w-full h-full object-contain cursor-zoom-in transition-transform duration-300"
               onerror="this.onerror=null; this.src='assets/saurashtra-sarees-logo.jpg';"
             >
 
-            <!-- Floating Video Button -->
-            <button id="pdpVideoBtn" onclick="playCurrentVideo()" class="hidden absolute bottom-5 right-5 px-4 py-2.5 bg-slate-950/85 hover:bg-black backdrop-blur-md text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-2xl transition-all border border-white/20">
-              <i data-lucide="play" class="w-4 h-4 fill-current text-amber-400"></i>
-              <span>Watch Saree Reel Video</span>
+            <!-- Prev / Next Floating Glassmorphic Arrows -->
+            <button type="button" id="pdpPrevArrowBtn" onclick="prevPdpAngle()" aria-label="Previous angle" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-stone-900 shadow-lg border border-amber-200/80 backdrop-blur-md flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-10">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button type="button" id="pdpNextArrowBtn" onclick="nextPdpAngle()" aria-label="Next angle" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-stone-900 shadow-lg border border-amber-200/80 backdrop-blur-md flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-10">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
             </button>
 
             <!-- Floating View Counter Label -->
-            <div id="pdpAngleIndicator" class="absolute top-5 left-5 bg-stone-900/80 backdrop-blur-md px-3 py-1 rounded-xl text-xs font-bold text-white shadow-md border border-white/15">
+            <div id="pdpAngleIndicator" class="absolute top-3.5 left-3.5 bg-stone-900/80 backdrop-blur-md px-3 py-1 rounded-xl text-[11px] font-bold text-white shadow-md border border-white/15">
               View 1 of 5
+            </div>
+
+            <!-- Tap-to-Zoom Pill -->
+            <button type="button" onclick="openPdpLightbox()" class="absolute top-3.5 right-3.5 bg-white/90 hover:bg-white backdrop-blur-md px-2.5 py-1 rounded-xl text-[11px] font-bold text-stone-900 shadow-md border border-amber-200/80 flex items-center gap-1 transition-all">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-700"></i>
+              <span>Zoom</span>
+            </button>
+
+            <!-- Floating Video Button -->
+            <button id="pdpVideoBtn" onclick="playCurrentVideo()" class="hidden absolute bottom-10 right-3.5 px-3.5 py-2 bg-slate-950/85 hover:bg-black backdrop-blur-md text-white rounded-2xl text-[11px] font-bold flex items-center gap-1.5 shadow-xl transition-all border border-white/20 z-10">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-current text-amber-400"></i>
+              <span>Reel Video</span>
+            </button>
+
+            <!-- Bottom Center Dot Indicators -->
+            <div id="pdpDotStrip" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-900/60 backdrop-blur-sm z-10">
+              <!-- Rendered by JS -->
             </div>
           </div>
 
-          <!-- Thumbnail Strip (Angle shots for selected color) -->
+          <!-- Thumbnail Strip (Compact Angle shots for selected color) -->
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Multi-Angle High-Resolution Views</span>
-              <span id="pdpAngleCount" class="text-xs text-slate-500 font-semibold">5 Angles Available</span>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Multi-Angle Views</span>
+              <span id="pdpAngleCount" class="text-[11px] text-slate-500 font-semibold">5 Angles Available</span>
             </div>
-            <div id="pdpThumbStrip" class="flex items-center gap-3 overflow-x-auto pb-2">
+            <div id="pdpThumbStrip" class="flex items-center gap-2 overflow-x-auto pb-1">
               <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Mobile Quick-Access Color Bar (Instantly switch colors right under photo on mobile!) -->
+          <div id="pdpMobileQuickColorsWrap" class="lg:hidden p-3 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-amber-950 uppercase tracking-wider">🎨 Quick Switch Color</span>
+              <span id="pdpMobileSelectedColorLabel" class="text-[11px] font-bold text-stone-900">101 — Ruby Red</span>
+            </div>
+            <div id="pdpMobileQuickColors" class="flex items-center gap-2 overflow-x-auto pb-1">
+              <!-- Mirrored by JS -->
             </div>
           </div>
 
         </div>
 
-        <!-- Right: Commercials, Details & Staff Booking (5 Columns) -->
-        <div class="lg:col-span-5 flex flex-col justify-between space-y-6">
+        <!-- Right: Commercials, Details & Staff Booking (6 Columns) -->
+        <div class="lg:col-span-6 flex flex-col justify-between space-y-5">
           
           <div class="space-y-5">
             <!-- Brand & Category Tag -->
@@ -764,10 +795,16 @@
                 <span id="pdpWhatsAppBtnText">Inquire & Order via WhatsApp</span>
               </button>
 
-              <button onclick="copyPdpSpecs()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-500"></i>
-                <span>Copy Saree Details for WhatsApp / Telegram</span>
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="copyPdpSpecs()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-500"></i>
+                  <span>Copy Specs</span>
+                </button>
+                <button onclick="shareCurrentColorLink()" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-700"></i>
+                  <span>Share This Color</span>
+                </button>
+              </div>
             </div>
 
           </div>
@@ -1214,7 +1251,38 @@
     </div>
   </footer>
 
+  <!-- Fullscreen High-Resolution Saree Lightbox Zoom Modal -->
+  <div id="pdpLightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4 select-none">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white">
+      <div class="flex items-center gap-3">
+        <span id="lightboxTitle" class="font-serif text-sm sm:text-base font-bold text-amber-300">Saree View</span>
+        <span id="lightboxCounter" class="text-xs font-mono bg-white/15 px-2.5 py-0.5 rounded-full">1 / 5</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleLightboxZoom()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition-all">
+          <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          <span id="lightboxZoomBtnText">2x Zoom</span>
+        </button>
+        <button type="button" onclick="closePdpLightbox()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-600 text-white flex items-center justify-center transition-all">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative flex-1 w-full max-w-5xl flex items-center justify-center overflow-auto my-2">
+      <button type="button" onclick="prevPdpAngle()" class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white text-white hover:text-stone-900 backdrop-blur-md flex items-center justify-center transition-all z-20">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <img id="pdpLightboxImg" src="" referrerpolicy="no-referrer" onclick="toggleLightboxZoom()" alt="Zoomed Saree" class="max-h-[82vh] max-w-full object-contain rounded-2xl transition-transform duration-300 cursor-zoom-in">
+      <button type="button" onclick="nextPdpAngle()" class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white text-white hover:text-stone-900 backdrop-blur-md flex items-center justify-center transition-all z-20">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <p class="text-[11px] text-stone-400">Tap image to zoom • Swipe or use ← / → arrows to switch angles • Esc to close</p>
+  </div>
+
   <!-- Main Application Script -->
-  <script src="app.js?v=20261128-05"></script>
+  <script src="app.js?v=20261130-01"></script>
 </body>
 </html>
