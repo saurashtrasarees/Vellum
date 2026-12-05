@@ -367,70 +367,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (window.lucide) lucide.createIcons();
 });
 
-// Resolve Firm, User, Role and Lockdown from URL parameters
+// Resolve Firm & App Context (App-Only Mode: No Staff Codes, Retail MRP Only)
 function resolveUrlContext() {
   const params = new URLSearchParams(window.location.search);
-  
-  // 1. Super Admin Check
-  const adminParam = (params.get('admin') || '').trim();
-  if (adminParam === '9898907401' || adminParam === '7401' || adminParam === 'true') {
-    state.isSuperAdmin = true;
-    sessionStorage.setItem('vellum_admin_auth', 'true');
-  } else if (sessionStorage.getItem('vellum_admin_auth') === 'true') {
-    state.isSuperAdmin = true;
-  }
+  const firmParam = (params.get('firm') || params.get('f') || '').toLowerCase().trim();
+  state.activeFirm = (firmParam === 'keya' || firmParam === 'keyafashion') ? 'keya' : 'saurashtra';
+  state.activeUser = null;
+  state.isLocked = false;
+  state.currentRole = 'retail';
+  state.hasAttachedCode = false;
 
-  // 2. User Code Resolution & 3-Tier Rate Suffix
-  let rawUser = (params.get('u') || params.get('code') || params.get('user') || params.get('staff') || params.get('c') || '').toUpperCase().trim();
-  rawUser = rawUser.replace(/[^A-Z0-9]/g, '');
-
-  let baseCode = rawUser;
-  let rateTier = 'retail'; // Default is always Retail MRP
-
-  if (rawUser) {
-    if (rawUser.endsWith('W') && !USER_PROFILES[rawUser]) {
-      const candidate = rawUser.slice(0, -1);
-      if (USER_PROFILES[candidate]) {
-        baseCode = candidate;
-        rateTier = 'wholesale';
-      }
-    } else if (rawUser.endsWith('P') && !USER_PROFILES[rawUser]) {
-      const candidate = rawUser.slice(0, -1);
-      if (USER_PROFILES[candidate]) {
-        baseCode = candidate;
-        rateTier = 'prime';
-      }
-    }
-  }
-
-  let matchedUser = USER_PROFILES[baseCode];
-
-  // Also check if someone passed the slug (e.g. ?staff=nayan or ?staff=khushi)
-  if (!matchedUser && baseCode) {
-    matchedUser = Object.values(USER_PROFILES).find(p => p.slug.toUpperCase().replace(/[^A-Z0-9]/g, '') === baseCode);
-  }
-
-  if (matchedUser) {
-    state.activeUser = matchedUser;
-    state.activeFirm = matchedUser.firm || (matchedUser.name && matchedUser.name.toLowerCase().includes('khushi') ? 'keya' : 'saurashtra');
-    state.isLocked = true; // Firm and user are locked!
-    state.currentRole = rateTier;
-    state.hasAttachedCode = true;
-  } else {
-    // If no user code supplied: strictly public anonymous visitor
-    const firmParam = (params.get('firm') || params.get('f') || '').toLowerCase().trim();
-    if (firmParam === 'keya' || firmParam === 'keyafashion') {
-      state.activeFirm = 'keya';
-    } else {
-      state.activeFirm = 'saurashtra';
-    }
-    state.activeUser = null; // No staff code attached
-    state.isLocked = false;
-    state.currentRole = 'retail'; // Strictly Retail MRP only!
-    state.hasAttachedCode = false;
-  }
-
-  // 3. Shoot resolution (Default is always "all")
   const shootParam = (params.get('shoot') || '').toLowerCase().trim();
   if (shootParam === 'model') state.currentShoot = 'model';
   else if (shootParam === 'table') state.currentShoot = 'table';
@@ -1781,18 +1727,19 @@ function renderPdpScreen() {
   document.getElementById('pdpJewelryText').textContent = cat.jewelryTip || 'Complements antique gold or temple jewelry sets.';
   document.getElementById('pdpCareText').textContent = cat.washCare || 'Dry clean only recommended. Wrap in cotton cloth.';
 
-  // Representative Card
-  document.getElementById('pdpStaffAvatarLetters').textContent = user.initials || 'SR';
-  document.getElementById('pdpStaffName').textContent = user.name;
-  document.getElementById('pdpStaffFirm').textContent = `${firm.name} • ${user.title}`;
-  document.getElementById('pdpStaffCallBtn').href = `tel:+91${user.phone}`;
+  // Direct Mill Order Desk Card (No Staff Codes)
+  const deskPhone = (firm.defaultPhone || '9879471039').replace(/[^0-9]/g, '');
+  document.getElementById('pdpStaffAvatarLetters').textContent = firm.id === 'keya' ? 'KF' : 'SS';
+  document.getElementById('pdpStaffName').textContent = firm.name;
+  document.getElementById('pdpStaffFirm').textContent = `Direct Mill Order Desk • ${firm.primaryPhone || '+91 98794 71039'}`;
+  document.getElementById('pdpStaffCallBtn').href = `tel:+91${deskPhone}`;
   document.getElementById('pdpWhatsAppBtnText').textContent = 'Inquire & Order via WhatsApp';
 
   // Mobile Sticky Bottom Bar (Fixed on mobile devices)
   const mobPrice = document.getElementById('pdpMobilePrice');
   if (mobPrice) mobPrice.textContent = `₹${cat.retailRate}`;
   const mobCall = document.getElementById('pdpMobileCallBtn');
-  if (mobCall) mobCall.href = `tel:+91${user.phone}`;
+  if (mobCall) mobCall.href = `tel:+91${deskPhone}`;
   const mobWa = document.getElementById('pdpMobileWhatsAppText');
   if (mobWa) mobWa.textContent = 'Order via WhatsApp';
 

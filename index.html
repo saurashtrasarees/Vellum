@@ -4,37 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>Saurashtra Sarees — Make Occasion Better | Surat Mill Direct Ethnic Wear Hub</title>
+  <title id="pageTitle">Saurashtra Sarees | Curated Wholesale Lookbook</title>
   
-  <meta name="description" content="Saurashtra Sarees is Surat's premier ethnic wear manufacturing mill and super stockist distribution hub since 2014. Pure zari handloom, bridal silks, and master powerloom sarees direct from Magob, Surat.">
-
-  <!-- Instant Forwarding for Staff / Client Catalog Links -->
-  <script>
-    (function() {
-      var params = new URLSearchParams(window.location.search);
-      if (params.get('u') || params.get('user') || params.get('p') || (window.location.hash && window.location.hash.indexOf('#product-') !== -1)) {
-        window.location.replace('catalog.html' + window.location.search + window.location.hash);
-      }
-    })();
-  </script>
-
-  <!-- Google Fonts: Cormorant Garamond, Playfair Display & Plus Jakarta Sans -->
+  <!-- Google Fonts: Playfair Display, Cormorant Garamond & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Lucide Icons CDN -->
+  
+  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
+  
+  <!-- PDF & Canvas Export Engine (Offline-First Vendor Libraries) -->
+  <script src="assets/vendor/jspdf.umd.min.js"></script>
+  <script src="assets/vendor/html2canvas.min.js"></script>
+  
   <!-- Vellum Data Engine (Master Profiles) -->
-  <script src="data-adapter.js"></script>
-
-  <!-- Stylesheet -->
+  <script src="data-adapter.js?v=20261130-01"></script>
+  
+  <!-- Custom Styles -->
   <link rel="stylesheet" href="styles.css?v=20261128-02">
-
+  
   <script>
     tailwind.config = {
       theme: {
@@ -53,6 +45,8 @@
               golddark: '#b38e22',
               goldlight: '#fcf8e8',
               sky: '#0284c7',
+              skydark: '#0369a1',
+              skylight: '#f0f9ff',
               dark: '#1c1917'
             }
           }
@@ -61,689 +55,1214 @@
     }
   </script>
 </head>
-<body class="theme-saurashtra min-h-screen flex flex-col font-sans bg-[#fdfbf7] text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-950">
+<body id="appBody" class="theme-saurashtra min-h-screen flex flex-col font-sans bg-[#fdfbf7] text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-950">
 
-  <!-- Top Announcement Bar -->
-  <div class="bg-gradient-to-r from-stone-950 via-[#5e0f28] to-stone-950 text-white text-xs font-medium py-2.5 px-4 border-b border-amber-400/30">
+  <!-- Top Announcement & Staff Attribution Bar -->
+  <div id="topAnnouncementBar" class="bg-gradient-to-r from-stone-950 via-[#5e0f28] to-stone-950 text-white text-xs font-medium py-2.5 px-4 transition-colors duration-300 border-b border-amber-400/30">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="font-bold tracking-wide text-amber-200 uppercase text-[11px]">Saurashtra Sarees</span>
+        <span id="announcementFirmText" class="font-bold tracking-wide text-amber-200">Saurashtra Sarees</span>
         <span class="text-stone-400">•</span>
-        <span class="text-stone-200 italic font-serif">Make Occasion Better</span>
+        <span id="announcementTagline" class="text-stone-200 italic font-serif">Make Occasion Better</span>
         <span class="hidden md:inline text-stone-400">•</span>
-        <span class="hidden md:inline text-stone-300">Surat Mill Direct Wholesale & Super Stockist Hub</span>
+        <span class="hidden md:inline text-stone-300">Surat Mill Direct Wholesale</span>
       </div>
 
-      <div class="flex items-center gap-3 text-[11px]">
-        <div class="hidden lg:flex items-center gap-1.5 text-stone-300">
-          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-300"></i>
-          <span>Rajhans Fabrizo, Magob, Surat</span>
-        </div>
-        <span class="hidden lg:inline text-stone-500">|</span>
-        <a href="tel:+919879471039" class="hover:text-amber-200 flex items-center gap-1 font-semibold text-amber-300">
-          <i data-lucide="phone-call" class="w-3 h-3"></i> +91 98794 71039
+      <!-- Dedicated Staff Representative Info -->
+      <div id="staffAttributionBox" class="flex items-center gap-2 text-[11px] bg-white/10 px-3.5 py-1 rounded-full backdrop-blur-xs border border-white/15">
+        <i data-lucide="user-check" class="w-3.5 h-3.5 text-amber-300"></i>
+        <span><strong id="staffNameDisplay" class="text-white">Direct Mill Desk</strong></span>
+        <span class="text-stone-400">|</span>
+        <a id="staffCallLink" href="tel:+919879471039" class="hover:underline flex items-center gap-1 font-semibold text-amber-300">
+          <i data-lucide="phone" class="w-3 h-3"></i> <span id="staffPhoneDisplay">+91 98794 71039</span>
         </a>
       </div>
     </div>
   </div>
 
-  <!-- Main Luxury Header -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-200/80 shadow-xs transition-all">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4.5rem] py-3 sm:py-3.5 flex items-center justify-between gap-3 sm:gap-4 flex-wrap sm:flex-nowrap">
+  <!-- Main Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-xs border-b border-amber-200/80 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       
-      <!-- Brand Logo -->
-      <a href="index.html" class="flex items-center gap-3.5 group shrink-0">
-        <img src="assets/saurashtra-sarees-logo.jpg" alt="Saurashtra Sarees Official Logo" class="h-11 sm:h-13 w-auto object-contain transition-transform group-hover:scale-105">
-        <div class="border-l border-amber-300/80 pl-3 sm:pl-3.5">
-          <h1 class="font-serif text-lg sm:text-xl font-black tracking-tight text-stone-900 leading-tight">Saurashtra Sarees</h1>
-          <p class="text-[10px] uppercase tracking-widest text-amber-800 font-bold -mt-0.5">Surat Mill Direct • 10+ Years</p>
+      <!-- Brand Logo & Firm Selector -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer shrink-0" onclick="navigateToHome()">
+        <img id="firmLogoImg" src="assets/saurashtra-sarees-logo.jpg" alt="Firm Logo" class="h-10 sm:h-12 w-auto object-contain max-w-[110px] sm:max-w-[180px] transition-transform hover:scale-102">
+        <div class="flex flex-col border-l border-amber-300/80 pl-2 sm:pl-3">
+          <h1 id="headerFirmName" class="font-serif text-sm sm:text-lg font-extrabold tracking-tight text-stone-900 leading-tight">Saurashtra Sarees</h1>
+          <p id="headerFirmTagline" class="text-[9px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest text-amber-800 font-bold -mt-0.5">Wholesale Showroom</p>
         </div>
-      </a>
+      </div>
 
-      <!-- Desktop Navigation Menu -->
-      <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-bold text-stone-700">
-        <a href="#heritage" class="hover:text-[#8b1d40] transition-colors">Heritage & Mill</a>
-        <a href="#weaves" class="hover:text-[#8b1d40] transition-colors">Royal Weaves</a>
-        <a href="#advantage" class="hover:text-[#8b1d40] transition-colors">Mill Advantage</a>
-        <a href="#leadership" class="hover:text-[#8b1d40] transition-colors">Leadership Desk</a>
-        <a href="#coordinates" class="hover:text-[#8b1d40] transition-colors">Atelier Address</a>
-      </nav>
+      <!-- Center: Shoot Switcher (All by default, Model, Table) -->
+      <div class="hidden lg:flex items-center bg-stone-100 p-1 rounded-2xl border border-stone-200/90 shadow-inner">
+        <button id="btnShootAll" onclick="setShootType('all')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs bg-white text-stone-900">
+          <span>🌟</span>
+          <span>All (132 Collections)</span>
+        </button>
+        <button id="btnShootModel" onclick="setShootType('model')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
+          <span>👗</span>
+          <span>Model Shoot (45 Volumes)</span>
+        </button>
+        <button id="btnShootTable" onclick="setShootType('table')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
+          <span>🪑</span>
+          <span>Table Shoot (87 Volumes)</span>
+        </button>
+      </div>
 
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-        <a href="#inquiry" class="px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#8b1d40] to-[#5e0f28] hover:from-[#751634] hover:to-[#4a0b1f] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 border border-amber-400/40">
-          <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-300"></i>
-          <span>Wholesale Inquiry</span>
-        </a>
+      <!-- Right: Order Selection Cart Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Order Selection Cart Button -->
+        <button id="headerCartBtn" onclick="toggleCartModal()" class="relative flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-amber-500/20 shrink-0">
+          <span class="text-sm">🛍️</span>
+          <span class="hidden sm:inline">Order Cart</span>
+          <span id="headerCartCountBadge" class="bg-white text-amber-950 font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center shadow-xs">0</span>
+        </button>
+      </div>
+
       </div>
 
     </div>
   </header>
 
-  <!-- MAIN BRAND SHOWCASE -->
-  <main class="flex-1">
-
-    <!-- Regal Palace Hero Section -->
-    <section class="relative overflow-hidden py-16 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8 border-b-2 border-amber-300/80 bg-gradient-to-b from-amber-50/70 via-[#fdfbf7] to-orange-50/40">
+  <!-- ====================================================================== -->
+  <!-- SCREEN 1: B2B CATALOG SHOWROOM                                         -->
+  <!-- ====================================================================== -->
+  <div id="screenCatalogShowroom" class="view-screen flex-1 flex flex-col">
+    
+    <!-- Imperial Haute Couture Ethnic Wear Header (Ultra Compact on Mobile) -->
+    <section class="cloud-hero-wrap py-3 sm:py-6 lg:py-8 px-4 sm:px-6 lg:px-8 border-b border-amber-300/60 shadow-xs">
       
-      <!-- Atmosphere Orbs -->
-      <div class="cloud-orb cloud-orb-rose" style="top:-80px; left:5%;"></div>
-      <div class="cloud-orb cloud-orb-gold" style="top:25%; right:5%;"></div>
-      <div class="cloud-orb cloud-orb-cyan" style="bottom:-100px; left:40%;"></div>
+      <!-- Floating Colorful Atmospheric Cloud Orbs -->
+      <div class="cloud-orb cloud-orb-peach"></div>
+      <div class="cloud-orb cloud-orb-cyan"></div>
+      <div class="cloud-orb cloud-orb-rose"></div>
+      <div class="cloud-orb cloud-orb-gold"></div>
 
-      <div class="relative max-w-5xl mx-auto text-center space-y-7 z-10">
+      <div class="relative max-w-4xl mx-auto text-center space-y-2 sm:space-y-3 z-10">
         
-        <!-- Imperial Crest -->
-        <div class="imperial-crest inline-flex items-center gap-2.5 px-4 sm:px-5 py-2 rounded-full bg-white/95 backdrop-blur-md border border-amber-300 shadow-sm text-stone-800 text-xs font-black">
-          <span class="text-base text-amber-600">👑</span>
-          <span class="text-amber-950 font-black tracking-widest uppercase text-[11px]">Saurashtra Sarees • Surat Mill Direct</span>
+        <!-- Imperial Crest / Atelier Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-amber-300 shadow-xs text-stone-800 text-[10px] sm:text-xs font-black">
+          <span class="text-amber-600 text-sm">👑</span>
+          <span id="heroFirmTag" class="text-amber-950 font-black tracking-wide uppercase text-[10px] sm:text-[11px]">Saurashtra Sarees Atelier</span>
           <span class="text-amber-300">•</span>
-          <span class="text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300 font-bold text-[10px]">
-            Established 2014
+          <span class="text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300 font-bold text-[9px] sm:text-[10px] flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+            Direct Surat Mill
           </span>
         </div>
 
-        <!-- Majestic Title & Official Slogan -->
-        <div class="space-y-4">
-          <h1 class="hero-title font-serif text-4xl sm:text-6xl lg:text-7xl font-black text-stone-900 tracking-tight leading-[1.1]">
-            Make Occasion Better
+        <!-- Imperial Main Title & Craft Subtitle -->
+        <div>
+          <h1 class="font-serif text-lg sm:text-3xl lg:text-4xl font-black text-stone-900 tracking-tight leading-tight">
+            Curated Imperial Saree Collections
           </h1>
-          <p class="hero-subtitle font-serif italic text-xl sm:text-2xl lg:text-3xl text-amber-900/90 max-w-3xl mx-auto font-medium">
-            Premier Indian Ethnic Wear Mill & Super Stockist Distribution Hub
-          </p>
-          <p class="hero-desc text-sm sm:text-base text-stone-600 max-w-2xl mx-auto leading-relaxed pt-2">
-            Direct factory manufacturing and nationwide supply from the heart of Surat’s historic textile corridor. Serving boutique owners, wholesale stockists, and portal sellers with pure zari handloom and master powerloom saree drapes.
+          <p class="hidden sm:block text-xs sm:text-sm text-stone-700 max-w-2xl mx-auto leading-relaxed font-medium mt-1">
+            Surat mill direct wholesale lookbook. Featuring haute couture model runway drapes and authentic flat-lay table weaves for boutiques, stockists, and global connoisseurs.
           </p>
         </div>
 
-        <!-- Call to Actions -->
-        <div class="pt-2 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
-          <a href="#leadership" class="hero-btn px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#8b1d40] to-[#5e0f28] hover:from-[#751634] hover:to-[#4a0b1f] text-white text-xs sm:text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2.5 border border-amber-400/40">
-            <i data-lucide="phone-call" class="w-4 h-4 text-amber-300"></i>
-            <span>Connect with Executive Desk</span>
-          </a>
-
-          <a href="#coordinates" class="hero-btn px-6 py-3.5 rounded-2xl bg-white hover:bg-amber-50 text-stone-800 border-2 border-amber-300 text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all flex items-center gap-2.5">
-            <i data-lucide="map-pin" class="w-4 h-4 text-amber-700"></i>
-            <span>Visit Mill & Atelier Facility</span>
-          </a>
-        </div>
-
-        <!-- Mill Direct Core Assurance Badges -->
-        <div class="pt-6 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto text-left">
-          <div class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-amber-200/90 shadow-xs flex items-center gap-3">
-            <span class="text-2xl">🏛️</span>
-            <div>
-              <p class="text-[10px] uppercase font-bold text-amber-800">Direct Mill</p>
-              <p class="text-xs font-black text-stone-900">Magob, Surat Facility</p>
-            </div>
-          </div>
-          <div class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-amber-200/90 shadow-xs flex items-center gap-3">
-            <span class="text-2xl">🚚</span>
-            <div>
-              <p class="text-[10px] uppercase font-bold text-amber-800">Dispatch Speed</p>
-              <p class="text-xs font-black text-stone-900">24–48h Nationwide</p>
-            </div>
-          </div>
-          <div class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-amber-200/90 shadow-xs flex items-center gap-3">
-            <span class="text-2xl">💎</span>
-            <div>
-              <p class="text-[10px] uppercase font-bold text-amber-800">Quality Assured</p>
-              <p class="text-xs font-black text-stone-900">100% Inspected Lots</p>
-            </div>
-          </div>
-          <div class="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-amber-200/90 shadow-xs flex items-center gap-3">
-            <span class="text-2xl">🧵</span>
-            <div>
-              <p class="text-[10px] uppercase font-bold text-amber-800">Authentic Craft</p>
-              <p class="text-xs font-black text-stone-900">Pure Zari & Tested Silks</p>
-            </div>
-          </div>
+        <!-- Trust & Mill Direct Assurances (Hidden on Mobile to Maximize Viewing Area) -->
+        <div class="hidden sm:flex pt-1 flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-stone-700">
+          <span class="px-3 py-1 rounded-full bg-white/90 border border-stone-200 shadow-xs">🏛️ Magob, Surat Direct Mill</span>
+          <span class="px-3 py-1 rounded-full bg-white/90 border border-stone-200 shadow-xs">📦 100% Verified Handloom Lots</span>
+          <span class="px-3 py-1 rounded-full bg-white/90 border border-stone-200 shadow-xs">📷 Model & Table Shoot HD Visuals</span>
         </div>
 
       </div>
     </section>
 
-    <!-- SECTION: OUR HERITAGE & THE SURAT WEAVING TRADITION -->
-    <section id="heritage" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-200/80">
-      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+    <!-- Sleek & Space-Efficient Multi-Filter Bar -->
+    <section class="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-amber-200/90 py-2 sm:py-3 px-3 sm:px-6 lg:px-8 shadow-xs">
+      <div class="max-w-7xl mx-auto space-y-2">
         
-        <div class="space-y-6">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-            <span>✨</span>
-            <span>Surat, Gujarat • 10+ Years Continuous Manufacturing</span>
+        <!-- Mobile Main Compact Filter Row (Visible only on < lg screens: takes < 44px total!) -->
+        <div class="flex lg:hidden items-center gap-2 text-xs">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input 
+              type="text" 
+              id="mobileSearchInput" 
+              oninput="handleSearch(this.value)" 
+              placeholder="Search 132 collections..." 
+              class="w-full pl-8 pr-7 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-amber-600 font-medium text-stone-800"
+            >
+            <button id="btnClearSearchMobile" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-0.5">
+              <i data-lucide="x" class="w-3 h-3"></i>
+            </button>
           </div>
 
-          <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
-            Decade of Weaving Indian Elegance & Mill Quality
-          </h2>
-
-          <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
-            With over a decade of continuous manufacturing in the world-renowned textile capital of Surat, <strong>Saurashtra Sarees</strong> has stood as a bastion of authentic Indian saree manufacturing. We have evolved into a centralized, modern manufacturing and super-stockist power plant.
-          </p>
-
-          <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
-            Every collection is developed in-house—from selecting high-denier warp yarns and fine mulberry and art-silk fibers to engineering intricate jacquard punch patterns. Our master weavers blend centuries of Banarasi, Kanjivaram, and Paithani traditions with cutting-edge precision to deliver sarees celebrated for rich drape, radiant sheen, and lasting durability.
-          </p>
-
-          <div class="grid grid-cols-2 gap-4 pt-2">
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <p class="font-serif text-2xl sm:text-3xl font-extrabold text-[#8b1d40]">10+ Years</p>
-              <p class="text-xs font-bold text-stone-600 mt-0.5">Continuous Manufacturing</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <p class="font-serif text-2xl sm:text-3xl font-extrabold text-[#8b1d40]">5,000+</p>
-              <p class="text-xs font-bold text-stone-600 mt-0.5">Boutiques & Stockists Served</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative">
-          <div class="royal-glass-card p-6 sm:p-8 rounded-3xl space-y-6 relative z-10">
-            <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8b1d40] to-amber-700 text-white flex items-center justify-center text-2xl font-bold shadow-md">
-                🏛️
-              </div>
-              <div>
-                <h3 class="font-serif text-xl font-bold text-stone-900">Direct Surat Mill Hub</h3>
-                <p class="text-xs text-amber-800 font-semibold">A-1001, Rajhans Fabrizo, Magob</p>
-              </div>
-            </div>
-
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Our registered atelier and multi-level warehousing facility is located along the prestigious BRTS Textile Corridor in Magob, Surat. This strategic location enables direct daily logistics connectivity to transport terminals, international air cargo, and major courier networks across India.
-            </p>
-
-            <div class="space-y-3 pt-2 text-xs">
-              <div class="flex items-center gap-2.5 text-stone-700">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                <span>Direct mill-to-showroom supply with zero intermediary markups</span>
-              </div>
-              <div class="flex items-center gap-2.5 text-stone-700">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                <span>Full GST invoicing with standard HSN 5407 textile categorization</span>
-              </div>
-              <div class="flex items-center gap-2.5 text-stone-700">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                <span>High-volume catalog lots matching wedding party & uniform requirements</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- SECTION: ROYAL WEAVES SHOWCASE -->
-    <section id="weaves" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-[#fdfbf7] via-white to-amber-50/40 border-b border-amber-200">
-      <div class="max-w-7xl mx-auto space-y-12">
-        
-        <div class="text-center max-w-2xl mx-auto space-y-3">
-          <span class="text-amber-800 text-xs uppercase font-extrabold tracking-widest">Mastery of the Loom</span>
-          <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-stone-900">The Royal Weaves of India</h2>
-          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-            Crafted across high-precision rapier and electronic jacquard looms with authentic zari alloys and lustrous silk yarns.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
-          <!-- Weave 1 -->
-          <div class="bg-white p-7 rounded-3xl border border-amber-200/90 shadow-xs space-y-4 hover:shadow-lg hover:border-amber-400 transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center text-xl font-bold shadow-xs">👑</div>
-            <h3 class="font-serif font-bold text-lg text-stone-900">Royal Kanjivaram & Gadwal Silk</h3>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Two-tone pure soft silk with contrast Narayan Peth zari borders, dual temple motifs, and heavy bridal pallus engineered for grand wedding celebrations.
-            </p>
-            <div class="pt-2 flex items-center gap-2 text-[11px] font-bold text-amber-900">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span>Rich Zari Pallu • Running Contrast Blouse</span>
-            </div>
-          </div>
-
-          <!-- Weave 2 -->
-          <div class="bg-white p-7 rounded-3xl border border-amber-200/90 shadow-xs space-y-4 hover:shadow-lg hover:border-amber-400 transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-900 flex items-center justify-center text-xl font-bold shadow-xs">🧵</div>
-            <h3 class="font-serif font-bold text-lg text-stone-900">Pure Banarasi Katan & Tanchoi</h3>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Embossed self-woven floral jaal featuring antique copper and gold zari work, woven katan borders, and rich festive motifs reflecting Varanasi heritage.
-            </p>
-            <div class="pt-2 flex items-center gap-2 text-[11px] font-bold text-rose-900">
-              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-              <span>Antique Copper Zari • Heavy Brocade Work</span>
-            </div>
-          </div>
-
-          <!-- Weave 3 -->
-          <div class="bg-white p-7 rounded-3xl border border-amber-200/90 shadow-xs space-y-4 hover:shadow-lg hover:border-amber-400 transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-900 flex items-center justify-center text-xl font-bold shadow-xs">🦚</div>
-            <h3 class="font-serif font-bold text-lg text-stone-900">Paithani & Narayan Peth</h3>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Traditional Maharashtrian munia borders, rich peacock and parrot pallus, and lustrous two-tone silk body foundations with festive zari butties.
-            </p>
-            <div class="pt-2 flex items-center gap-2 text-[11px] font-bold text-emerald-900">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Munia Border • Intricate Mor Pallu</span>
-            </div>
-          </div>
-
-          <!-- Weave 4 -->
-          <div class="bg-white p-7 rounded-3xl border border-amber-200/90 shadow-xs space-y-4 hover:shadow-lg hover:border-amber-400 transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-900 flex items-center justify-center text-xl font-bold shadow-xs">✨</div>
-            <h3 class="font-serif font-bold text-lg text-stone-900">Organza & Tissue Glass Silk</h3>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Lightweight translucent glass sheen sarees adorned with delicate floral zari vines, scalloped cut-work borders, and soft feather-light comfort.
-            </p>
-            <div class="pt-2 flex items-center gap-2 text-[11px] font-bold text-sky-900">
-              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-              <span>Glass Sheen • Scallop Cutwork Edge</span>
-            </div>
-          </div>
-
-          <!-- Weave 5 -->
-          <div class="bg-white p-7 rounded-3xl border border-amber-200/90 shadow-xs space-y-4 hover:shadow-lg hover:border-amber-400 transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-900 flex items-center justify-center text-xl font-bold shadow-xs">🌾</div>
-            <h3 class="font-serif font-bold text-lg text-stone-900">Chanderi & Tussar Silk</h3>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Natural rustic silk textures combined with understated metallic borders, fine zari checks, and regal simplicity favored by high-end design studios.
-            </p>
-            <div class="pt-2 flex items-center gap-2 text-[11px] font-bold text-purple-900">
-              <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-              <span>Matte Lustre • Subtle Metallic Borders</span>
-            </div>
-          </div>
-
-          <!-- Weave 6 -->
-          <div class="bg-white p-7 rounded-3xl border border-amber-200/90 shadow-xs space-y-4 hover:shadow-lg hover:border-amber-400 transition-all">
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-900 flex items-center justify-center text-xl font-bold shadow-xs">🌸</div>
-            <h3 class="font-serif font-bold text-lg text-stone-900">Georgette & Festive Cotton Silk</h3>
-            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Graceful, breathable everyday luxury weaves with all-day drape comfort, brilliant colorfast festive dyes, and intricate jacquard border highlights.
-            </p>
-            <div class="pt-2 flex items-center gap-2 text-[11px] font-bold text-amber-900">
-              <span class="w-2 h-2 rounded-full bg-amber-600"></span>
-              <span>Colorfast Dyes • Easy Drape & Maintenance</span>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-    </section>
-
-    <!-- SECTION: THE SURAT MILL DIRECT ADVANTAGE -->
-    <section id="advantage" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-stone-900 text-white relative overflow-hidden">
-      
-      <div class="max-w-7xl mx-auto relative z-10 space-y-12">
-        <div class="text-center max-w-2xl mx-auto space-y-3">
-          <span class="text-amber-400 text-xs uppercase font-extrabold tracking-widest">Why Stockists Partner With Us</span>
-          <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-white">The Surat Mill Direct Advantage</h2>
-          <p class="text-xs sm:text-sm text-stone-300">
-            Structured for high-turnover retailers, super stockists, and wholesale textile distributors.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          <div class="bg-stone-800/80 p-6 rounded-3xl border border-amber-400/30 space-y-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-lg">💰</div>
-            <h3 class="font-serif font-bold text-base text-white">Loom-Direct Pricing</h3>
-            <p class="text-xs text-stone-300 leading-relaxed">
-              Eliminate multiple layers of commission agents and wholesale brokers. Sourced straight from the factory floor for maximum retail margins.
-            </p>
-          </div>
-
-          <div class="bg-stone-800/80 p-6 rounded-3xl border border-amber-400/30 space-y-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-lg">📦</div>
-            <h3 class="font-serif font-bold text-base text-white">Large-Scale Batch Volume</h3>
-            <p class="text-xs text-stone-300 leading-relaxed">
-              High daily production throughput allows single-shade lots of 50 to 500+ matching pieces for bridal parties, corporate orders, and seasonal festivals.
-            </p>
-          </div>
-
-          <div class="bg-stone-800/80 p-6 rounded-3xl border border-amber-400/30 space-y-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-lg">🔍</div>
-            <h3 class="font-serif font-bold text-base text-white">4-Point Quality Inspection</h3>
-            <p class="text-xs text-stone-300 leading-relaxed">
-              Zero tolerance for misprints, broken warp picks, or flawed pallus. Every piece passes strict visual and tactile inspection before packing.
-            </p>
-          </div>
-
-          <div class="bg-stone-800/80 p-6 rounded-3xl border border-amber-400/30 space-y-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-lg">⚡</div>
-            <h3 class="font-serif font-bold text-base text-white">24-48h Fast Dispatch</h3>
-            <p class="text-xs text-stone-300 leading-relaxed">
-              Daily direct pickups by premier express road logistics, safe insured transport, and air courier services directly out of Magob, Surat.
-            </p>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION: LEADERSHIP & DIRECT DESK -->
-    <section id="leadership" class="py-16 sm:py-24 bg-gradient-to-r from-amber-50/70 via-[#fdfbf7] to-amber-50/70 border-b border-amber-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        
-        <div class="text-center max-w-2xl mx-auto space-y-2">
-          <span class="text-amber-800 text-xs uppercase font-extrabold tracking-widest">Executive Desk Access</span>
-          <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-stone-900">Direct Inquiries & Manufacturing Desk</h2>
-          <p class="text-xs sm:text-sm text-stone-600">
-            Connect directly with mill founders and executive partners for bulk allocations, factory rates, and dealership onboarding.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          
-          <!-- Card 1: Nayan Patel -->
-          <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-200 shadow-sm space-y-5 flex flex-col justify-between hover:shadow-xl hover:border-amber-400 transition-all">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="w-12 h-12 rounded-2xl bg-[#8b1d40] text-amber-200 font-mono font-bold text-base flex items-center justify-center shadow-sm">NP</span>
-                <span class="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold">[Founder]</span>
-              </div>
-              <div>
-                <h4 class="font-serif font-bold text-xl text-stone-900">Nayan Patel <span class="text-xs text-amber-800 font-bold block sm:inline sm:ml-1">[Founder]</span></h4>
-                <p class="text-xs text-amber-800 font-bold mt-0.5">Founder</p>
-                <p class="text-xs text-stone-600 mt-2 leading-relaxed">
-                  Direct oversight for factory loom allocations, bulk lot production, catalog designs, and high-volume wholesale dispatches.
-                </p>
-              </div>
-            </div>
-
-            <div class="pt-4 border-t border-amber-100 space-y-2.5">
-              <a href="tel:+919879471039" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-700"></i>
-                <span>+91 98794 71039</span>
-              </a>
-              <a href="https://api.whatsapp.com/send?phone=919879471039&text=Hello%20Nayan%20Patel,%20I%20am%20interested%20in%20Saurashtra%20Sarees%20wholesale%20dealership." target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                <span>WhatsApp Nayan Patel</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Card 2: Chetan Patel -->
-          <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-200 shadow-sm space-y-5 flex flex-col justify-between hover:shadow-xl hover:border-amber-400 transition-all">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="w-12 h-12 rounded-2xl bg-[#8b1d40] text-amber-200 font-mono font-bold text-base flex items-center justify-center shadow-sm">CP</span>
-                <span class="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full font-bold">[Co-Founder]</span>
-              </div>
-              <div>
-                <h4 class="font-serif font-bold text-xl text-stone-900">Chetan Patel <span class="text-xs text-amber-800 font-bold block sm:inline sm:ml-1">[Co-Founder]</span></h4>
-                <p class="text-xs text-amber-800 font-bold mt-0.5">Co-Founder</p>
-                <p class="text-xs text-stone-600 mt-2 leading-relaxed">
-                  Direct lead for stockist distribution, institutional accounts, quality verification, and commercial trade agreements.
-                </p>
-              </div>
-            </div>
-
-            <div class="pt-4 border-t border-amber-100 space-y-2.5">
-              <a href="tel:+919913643433" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-700"></i>
-                <span>+91 99136 43433</span>
-              </a>
-              <a href="https://api.whatsapp.com/send?phone=919913643433&text=Hello%20Chetan%20Patel,%20I%20would%20like%20to%20discuss%20commercial%20terms%20for%20Saurashtra%20Sarees." target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                <span>WhatsApp Chetan Patel</span>
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION: ATELIER & MILL COORDINATES -->
-    <section id="coordinates" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-b border-amber-200">
-      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        
-        <div class="space-y-6">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-            <span>📍</span>
-            <span>Surat Textile Corridor</span>
-          </div>
-
-          <h2 class="font-serif text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
-            Registered Atelier & Mill Facility
-          </h2>
-
-          <div class="space-y-4 text-xs sm:text-sm text-stone-700">
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
-                <i data-lucide="map-pin" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <strong class="text-stone-900 block font-bold text-sm">Surat Atelier Coordinates:</strong>
-                <span id="firmAtelierAddress">A-1001, Rajhans Fabrizo, Near Polaris Textile City, Magob, Surat, Gujarat – 395010</span>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
-                <i data-lucide="clock" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <strong class="text-stone-900 block font-bold text-sm">Operating & Showroom Hours:</strong>
-                <span>10:00 AM – 07:00 PM (Monday through Saturday, IST)</span>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
-                <i data-lucide="truck" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <strong class="text-stone-900 block font-bold text-sm">Logistics & Central Transport:</strong>
-                <span>Direct daily transit dispatches via Magob Ring Road & Surat Freight Corridor</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-2 flex flex-wrap gap-3">
-            <a href="https://maps.app.goo.gl/zUFKsVaYb4rvTaiD6" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-[#8b1d40] hover:bg-[#701633] text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all">
-              <i data-lucide="navigation" class="w-4 h-4 text-amber-300"></i>
-              <span>Get Directions on Google Maps</span>
-            </a>
-            <a href="tel:+919879471039" class="px-5 py-3 rounded-xl bg-white hover:bg-amber-50 text-stone-800 border-2 border-amber-300 text-xs font-bold flex items-center gap-2 shadow-xs transition-all">
-              <i data-lucide="phone-call" class="w-4 h-4 text-amber-800"></i>
-              <span>Call Reception Desk</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="bg-gradient-to-br from-amber-50 to-orange-50/50 p-8 rounded-3xl border-2 border-amber-300/80 shadow-md space-y-5">
-          <div class="flex items-center gap-3">
-            <span class="text-3xl">🏛️</span>
-            <div>
-              <h3 class="font-serif text-lg font-bold text-stone-900">Visiting the Mill Showroom?</h3>
-              <p class="text-xs text-stone-600">Prior appointments ensure our senior partners are available for your curation</p>
-            </div>
-          </div>
-
-          <p class="text-xs text-stone-600 leading-relaxed">
-            Wholesale buyers and boutique curators traveling to Surat are cordially invited to visit our display atelier at Rajhans Fabrizo. To reserve a private viewing room and review complete volume lots across all 132 collections, please notify our executive desk 24 hours prior.
-          </p>
-
-          <div class="p-4 rounded-2xl bg-white border border-amber-200 space-y-2 text-xs">
-            <p class="font-bold text-amber-950 flex items-center gap-1.5">
-              <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i> Direct Desk Contacts:
-            </p>
-            <p class="text-stone-700">Nayan Patel <span class="text-amber-800 font-bold">[Founder]</span>: <a href="tel:+919879471039" class="font-bold text-[#8b1d40] hover:underline">+91 98794 71039</a></p>
-            <p class="text-stone-700">Chetan Patel <span class="text-amber-800 font-bold">[Co-Founder]</span>: <a href="tel:+919913643433" class="font-bold text-[#8b1d40] hover:underline">+91 99136 43433</a></p>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- SECTION: WHOLESALE INQUIRY FORM -->
-    <section id="inquiry" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-amber-50/50">
-      <div class="max-w-3xl mx-auto bg-white p-8 sm:p-12 rounded-3xl border-2 border-amber-300 shadow-xl space-y-6">
-        
-        <div class="text-center space-y-2">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-            <span>🤝</span>
-            <span>Direct Mill Allocation</span>
-          </div>
-          <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-stone-900">Wholesale & Dealership Inquiry</h2>
-          <p class="text-xs sm:text-sm text-stone-600">
-            Submit your business profile below to connect directly with Nayan Patel on WhatsApp for instant pricing terms.
-          </p>
-        </div>
-
-        <form id="publicInquiryForm" onsubmit="handlePublicInquiry(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">Your Name / Representative</label>
-              <input type="text" id="inqName" required placeholder="e.g. Rajesh Sharma" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 focus:outline-none focus:border-amber-600">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">Business / Boutique Name</label>
-              <input type="text" id="inqBusiness" required placeholder="e.g. Royal Silks Boutique" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 focus:outline-none focus:border-amber-600">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">City & State</label>
-              <input type="text" id="inqCity" required placeholder="e.g. Hyderabad, Telangana" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 focus:outline-none focus:border-amber-600">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">Expected Monthly Volume</label>
-              <select id="inqVolume" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 focus:outline-none focus:border-amber-600">
-                <option value="50-100 Pieces">50 – 100 Sarees / Month</option>
-                <option value="100-300 Pieces">100 – 300 Sarees / Month</option>
-                <option value="300-500 Pieces">300 – 500 Sarees / Month</option>
-                <option value="500+ Pieces (Super Stockist)">500+ Sarees / Month (Super Stockist)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-stone-700 mb-1">Primary Weave Focus or Requirements</label>
-            <textarea id="inqNotes" rows="3" placeholder="e.g. Looking for Kanjivaram bridal lots and pure Banarasi katan drapes with matching blouses..." class="w-full bg-stone-50 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs text-stone-800 focus:outline-none focus:border-amber-600"></textarea>
-          </div>
-
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#8b1d40] to-[#5e0f28] hover:from-[#751634] hover:to-[#4a0b1f] text-white font-bold text-sm shadow-md hover:shadow-xl transition-all flex items-center justify-center gap-2 border border-amber-400/40">
-            <i data-lucide="send" class="w-4 h-4 text-amber-300"></i>
-            <span>Send Direct WhatsApp Inquiry to Mill Management</span>
+          <!-- Filter Drawer Toggle Button -->
+          <button 
+            id="mobileFilterToggleBtn" 
+            type="button" 
+            onclick="toggleMobileFilterPanel()" 
+            class="flex items-center gap-1.5 px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 rounded-xl font-bold shrink-0 transition-colors shadow-xs"
+          >
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-700"></i>
+            <span>Filters</span>
+            <span id="mobileActiveFilterBadge" class="hidden bg-amber-600 text-white text-[9px] px-1.5 py-0.2 rounded-full font-black">0</span>
           </button>
-        </form>
+
+          <!-- Quick Mobile Cart Button -->
+          <button 
+            type="button" 
+            onclick="toggleCartModal()" 
+            class="flex items-center gap-1 px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shrink-0 transition-colors shadow-xs"
+            title="Open Order Cart"
+          >
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+            <span id="mobileCartCountBadge" class="font-black text-xs">0</span>
+          </button>
+        </div>
+
+        <!-- Horizontal Quick Pill Strip on Mobile (Shoot & Active Tags) -->
+        <div class="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs">
+          <button onclick="setShootType('all')" id="mobilePillAll" class="px-2.5 py-1 rounded-lg font-bold bg-amber-600 text-white shrink-0 shadow-xs text-[11px]">
+            🌟 All (132)
+          </button>
+          <button onclick="setShootType('model')" id="mobilePillModel" class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 text-stone-700 border border-stone-200 shrink-0 text-[11px]">
+            👗 Model (45)
+          </button>
+          <button onclick="setShootType('table')" id="mobilePillTable" class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 text-stone-700 border border-stone-200 shrink-0 text-[11px]">
+            🪑 Table (87)
+          </button>
+          <div id="mobileActiveTagsList" class="flex items-center gap-1 shrink-0"></div>
+        </div>
+
+        <!-- Filter Controls Wrap (Collapsible on Mobile; Permanent 12-Col Grid on Desktop) -->
+        <div id="filterControlsWrap" class="hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center text-xs pt-2 lg:pt-0 border-t lg:border-t-0 border-stone-100">
+          
+          <!-- Search Input on Desktop (lg:col-span-3) -->
+          <div class="hidden lg:block relative lg:col-span-3">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input 
+              type="text" 
+              id="searchInput" 
+              oninput="handleSearch(this.value)" 
+              placeholder="Search catalog, color, code..." 
+              class="w-full pl-9 pr-8 py-2 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-amber-600 transition-all font-medium text-stone-800"
+            >
+            <button id="btnClearSearch" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Shoot Type Filter (lg:col-span-2) -->
+          <div class="relative lg:col-span-2">
+            <label class="block lg:hidden text-[10px] font-bold text-stone-500 uppercase mb-1">Shoot Category</label>
+            <select id="shootSelectFilter" onchange="setShootType(this.value)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold text-stone-800 focus:outline-none focus:border-amber-600">
+              <option value="all">🌟 All Shoots (132)</option>
+              <option value="model">👗 Model Shoot (45)</option>
+              <option value="table">🪑 Table Shoot (87)</option>
+            </select>
+          </div>
+
+          <!-- Price Range Filter: =<499, 500-999, 1000-1499, 1500-1999, 2000=< (lg:col-span-2) -->
+          <div class="relative lg:col-span-2">
+            <label class="block lg:hidden text-[10px] font-bold text-stone-500 uppercase mb-1">Price Range</label>
+            <select id="priceRangeFilter" onchange="setPriceRange(this.value)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-900 focus:outline-none focus:border-amber-600">
+              <option value="all">💰 All Price Ranges</option>
+              <option value="under500">≤ ₹499 (Budget)</option>
+              <option value="500-999">₹500 – ₹999 (Fast Moving)</option>
+              <option value="1000-1499">₹1,000 – ₹1,499 (Festive)</option>
+              <option value="1500-1999">₹1,500 – ₹1,999 (Pure Silk)</option>
+              <option value="above2000">≥ ₹2,000 (Bridal Haute)</option>
+            </select>
+          </div>
+
+          <!-- MULTI-SELECT FABRIC CATEGORY DROPDOWN (lg:col-span-3) -->
+          <div id="fabricDropdownContainer" class="relative lg:col-span-3">
+            <label class="block lg:hidden text-[10px] font-bold text-stone-500 uppercase mb-1">Fabric & Weave</label>
+            <button 
+              id="fabricDropdownBtn" 
+              type="button" 
+              onclick="toggleFabricDropdown(event)" 
+              class="w-full flex items-center justify-between bg-stone-50 hover:bg-stone-100 border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold text-stone-800 transition-all focus:outline-none focus:border-amber-600 shadow-xs"
+            >
+              <div class="flex items-center gap-1.5 truncate">
+                <span>🧵</span>
+                <span id="fabricDropdownBtnLabel">All Fabrics (132)</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-stone-500 shrink-0"></i>
+            </button>
+
+            <!-- Floating Multi-Select Menu -->
+            <div 
+              id="fabricDropdownMenu" 
+              class="hidden absolute left-0 sm:left-auto right-0 top-full mt-1.5 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-amber-300/90 p-3.5 z-50 multiselect-dropdown-menu animate-fadeIn max-h-96 overflow-y-auto"
+            >
+              <!-- Popover Header -->
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-stone-100">
+                <span class="text-[11px] font-black uppercase text-amber-950 tracking-wider">Select Fabrics / Weaves</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="selectAllFabrics()" class="text-[10px] font-bold text-amber-800 hover:text-amber-950 hover:underline">Select All</button>
+                  <span class="text-stone-300">|</span>
+                  <button type="button" onclick="clearAllFabrics()" class="text-[10px] font-bold text-rose-700 hover:text-rose-900 hover:underline">Clear</button>
+                </div>
+              </div>
+
+              <!-- Filter Search Inside Dropdown -->
+              <div class="relative mb-2">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                <input 
+                  type="text" 
+                  id="fabricSearchSubinput" 
+                  oninput="filterFabricOptions(this.value)" 
+                  placeholder="Quick search fabrics..." 
+                  class="w-full pl-8 pr-2 py-1 text-[11px] bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:border-amber-600"
+                >
+              </div>
+
+              <!-- Checkbox List -->
+              <div id="fabricCheckboxList" class="space-y-1 max-h-56 overflow-y-auto pr-1">
+                <!-- Rendered dynamically by app.js -->
+              </div>
+
+              <!-- Footer summary & apply -->
+              <div class="pt-2 mt-2 border-t border-stone-100 flex items-center justify-between">
+                <span id="fabricSelectionSummary" class="text-[10px] font-bold text-stone-500">All Fabrics Selected</span>
+                <button type="button" onclick="closeFabricDropdown()" class="px-3 py-1 bg-[#8b1d40] text-white text-[11px] font-bold rounded-lg hover:bg-[#721533] transition-colors">
+                  Apply Filter
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sort Select (lg:col-span-2) -->
+          <div class="relative lg:col-span-2">
+            <label class="block lg:hidden text-[10px] font-bold text-stone-500 uppercase mb-1">Sort By</label>
+            <select id="sortSelect" onchange="handleSort(this.value)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold text-stone-700 focus:outline-none focus:border-amber-600">
+              <option value="newest">Featured / Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+
+          <!-- Mobile Close & Reset Actions inside expanded panel -->
+          <div class="lg:hidden col-span-1 sm:col-span-2 flex items-center gap-2 pt-2 border-t border-stone-200">
+            <button type="button" onclick="resetFilters()" class="flex-1 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs transition-colors">Reset Filters</button>
+            <button type="button" onclick="toggleMobileFilterPanel()" class="flex-1 py-2 rounded-xl bg-[#8b1d40] hover:bg-[#721533] text-white font-bold text-xs transition-colors">Apply & Close</button>
+          </div>
+
+        </div>
+
+        <!-- Active Filters Bar & Live Count Status (Desktop) -->
+        <div class="hidden lg:flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-stone-100 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="catalogCountLabel" class="font-extrabold text-stone-800">Showing 132 Collections (45 Model • 87 Table)</span>
+            <div id="activeFilterTagsContainer" class="flex flex-wrap items-center gap-1.5">
+              <!-- Rendered dynamically by app.js -->
+            </div>
+          </div>
+
+          <button id="btnResetFilters" onclick="resetFilters()" class="hidden text-[11px] font-bold text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-200 transition-all flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span>Reset All Filters</span>
+          </button>
+        </div>
 
       </div>
     </section>
 
-  </main>
+    <!-- Catalog Showcase Grid -->
+    <div id="catalogShowroomGridWrapper" class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+      
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-20">
+        <div class="w-16 h-16 mx-auto rounded-full bg-stone-100 flex items-center justify-center text-stone-400 mb-4">
+          <i data-lucide="search-x" class="w-8 h-8"></i>
+        </div>
+        <h3 class="font-serif text-xl font-bold text-stone-800">No Matching Sarees Found</h3>
+        <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">Try clearing your search query, selecting multiple fabrics, or switching between Model and Table shoot filters.</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 transition-all">
+          Reset All Filters
+        </button>
+      </div>
 
-    <!-- MASTER IMPERIAL FOOTER -->
-  <footer class="bg-stone-950 text-white border-t-2 border-amber-500/40 pt-14 pb-10 px-4 sm:px-6 lg:px-8">
+      <!-- Catalog Cards Grid (Strict 3:4 Aspect Ratio) -->
+      <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- SCREEN 2: PRODUCT DETAIL VIEW (Shopify-Style PDP)                       -->
+  <!-- ====================================================================== -->
+   <div id="screenProduct" class="view-screen hidden flex-1 flex flex-col bg-white">
+    
+    <!-- Breadcrumb & Back Navigation -->
+    <div class="border-b border-slate-200/80 bg-slate-50/70 py-3.5 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex items-center justify-between text-xs">
+        <button onclick="navigateToHome()" class="flex items-center gap-1.5 font-bold text-slate-800 hover:text-brand-maroon transition-colors py-1 px-2.5 rounded-lg hover:bg-white border border-transparent hover:border-slate-200">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Back to All Catalogues</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-2 text-slate-500">
+          <span onclick="navigateToHome()" class="hover:underline cursor-pointer">Home</span>
+          <span>/</span>
+          <span id="pdpBreadcrumbCategory" class="hover:underline cursor-pointer">Gadwal Silk</span>
+          <span>/</span>
+          <span id="pdpBreadcrumbTitle" class="font-bold text-slate-800">Aashvi Vol 1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Layout (Balanced Sticky 2-Column Grid) -->
+    <div id="pdpLayoutWrapper" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        
+        <!-- Left: Sticky Compact Media Showcase (6 Columns) -->
+        <div class="lg:col-span-6 space-y-3 lg:sticky lg:top-24 lg:self-start">
+          
+          <!-- Shoot View Selector Pill & Direct Google Drive Folder Routing on PDP -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center flex-1 bg-amber-50/70 p-1 rounded-2xl border border-amber-200/90 shadow-xs">
+              <button id="pdpBtnShootAll" onclick="setPdpShoot('all')" class="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs bg-white text-stone-900">
+                🌟 All Visuals
+              </button>
+              <button id="pdpBtnShootModel" onclick="setPdpShoot('model')" class="flex-1 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
+                👗 Model Shoot
+              </button>
+              <button id="pdpBtnShootTable" onclick="setPdpShoot('table')" class="flex-1 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
+                🪑 Table Shoot
+              </button>
+            </div>
+
+            <!-- Direct Dedicated Google Drive Shoot Folder Button -->
+            <a id="pdpShootDriveLink" href="https://drive.google.com/open?id=1JregR_hN7mL3fynLcGOq4ZYaTRHAj91e&usp=drive_fs" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-bold hover:bg-amber-50 flex items-center justify-center gap-1.5 shadow-xs transition-all shrink-0">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5 text-amber-700"></i>
+              <span id="pdpShootDriveText">Open Shoot Folder ↗</span>
+            </a>
+          </div>
+
+          <!-- Compact Screen-Fitted Hero Photo Container with Arrows, Swipe & Zoom -->
+          <div id="pdpHeroContainer" class="relative h-[340px] sm:h-[420px] lg:h-[480px] bg-gradient-to-b from-stone-100 to-stone-200/70 rounded-3xl overflow-hidden border border-amber-200/90 group flex items-center justify-center shadow-md select-none">
+            <img 
+              id="pdpHeroImage" 
+              src="" 
+              referrerpolicy="no-referrer" 
+              alt="Saree View" 
+              onclick="openPdpLightbox()"
+              class="w-full h-full object-contain cursor-zoom-in transition-transform duration-300"
+              onerror="this.onerror=null; this.src='assets/saurashtra-sarees-logo.jpg';"
+            >
+
+            <!-- Prev / Next Floating Glassmorphic Arrows -->
+            <button type="button" id="pdpPrevArrowBtn" onclick="prevPdpAngle()" aria-label="Previous angle" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-stone-900 shadow-lg border border-amber-200/80 backdrop-blur-md flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-10">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button type="button" id="pdpNextArrowBtn" onclick="nextPdpAngle()" aria-label="Next angle" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-stone-900 shadow-lg border border-amber-200/80 backdrop-blur-md flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-10">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Floating View Counter Label -->
+            <div id="pdpAngleIndicator" class="absolute top-3.5 left-3.5 bg-stone-900/80 backdrop-blur-md px-3 py-1 rounded-xl text-[11px] font-bold text-white shadow-md border border-white/15">
+              View 1 of 5
+            </div>
+
+            <!-- Tap-to-Zoom Pill -->
+            <button type="button" onclick="openPdpLightbox()" class="absolute top-3.5 right-3.5 bg-white/90 hover:bg-white backdrop-blur-md px-2.5 py-1 rounded-xl text-[11px] font-bold text-stone-900 shadow-md border border-amber-200/80 flex items-center gap-1 transition-all">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-700"></i>
+              <span>Zoom</span>
+            </button>
+
+            <!-- Floating Video Button -->
+            <button id="pdpVideoBtn" onclick="playCurrentVideo()" class="hidden absolute bottom-10 right-3.5 px-3.5 py-2 bg-slate-950/85 hover:bg-black backdrop-blur-md text-white rounded-2xl text-[11px] font-bold flex items-center gap-1.5 shadow-xl transition-all border border-white/20 z-10">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-current text-amber-400"></i>
+              <span>Reel Video</span>
+            </button>
+
+            <!-- Bottom Center Dot Indicators -->
+            <div id="pdpDotStrip" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-900/60 backdrop-blur-sm z-10">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Thumbnail Strip (Compact Angle shots for selected color) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Multi-Angle Views</span>
+              <span id="pdpAngleCount" class="text-[11px] text-slate-500 font-semibold">5 Angles Available</span>
+            </div>
+            <div id="pdpThumbStrip" class="flex items-center gap-2 overflow-x-auto pb-1">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Mobile Quick-Access Color Bar (Instantly switch colors right under photo on mobile!) -->
+          <div id="pdpMobileQuickColorsWrap" class="lg:hidden p-3 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-amber-950 uppercase tracking-wider">🎨 Quick Switch Color</span>
+              <span id="pdpMobileSelectedColorLabel" class="text-[11px] font-bold text-stone-900">101 — Ruby Red</span>
+            </div>
+            <div id="pdpMobileQuickColors" class="flex items-center gap-2 overflow-x-auto pb-1">
+              <!-- Mirrored by JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Commercials, Details & Staff Booking (6 Columns) -->
+        <div class="lg:col-span-6 flex flex-col justify-between space-y-5">
+          
+          <div class="space-y-5">
+            <!-- Brand & Category Tag -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span id="pdpCategoryTag" class="text-xs font-bold uppercase tracking-wider text-slate-500">Gadwal Silk Collection</span>
+                
+              </div>
+              <h2 id="pdpTitle" class="font-serif text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">Aashvi Vol 1</h2>
+              <p id="pdpCode" class="text-xs font-mono font-bold text-slate-400">SKU: AASHVI-VOL-1</p>
+            </div>
+
+            <!-- 1. Pricing Display -->
+            <!-- A: Single Price Card (Shown for Retail / Standard Users) -->
+            <div id="pdpSinglePriceCard" class="p-5 rounded-3xl bg-gradient-to-br from-amber-50/90 via-orange-50/40 to-white border border-amber-200/80 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span id="pdpRoleName" class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">Catalog MRP / Retail Rate</span>
+                <span class="text-[10px] bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-md font-bold">100% Original Weave</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-1.5">
+                <span id="pdpPrice" class="font-price text-3xl sm:text-4xl font-black text-stone-900 tracking-tight">₹1,849</span>
+                <span class="text-xs text-stone-500 font-bold uppercase tracking-wider">/ saree</span>
+              </div>
+              <p class="text-[11px] text-amber-900/80 mt-1">Direct from Surat manufacturing loom • Premium quality assurance</p>
+            </div>
+
+            <!-- B: 3-Tier Commercial Rate Matrix (Super Admin Rate Comparison) -->
+            <div id="pdpAllRatesCard" class="hidden" class="hidden p-5 rounded-3xl bg-amber-50/90 text-stone-900 border-2 border-amber-300 shadow-sm space-y-3">
+              <div class="flex items-center justify-between border-b border-amber-200 pb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
+                  <span class="text-xs font-extrabold text-amber-950 uppercase tracking-wider">Commercial Rate Comparison</span>
+                </div>
+                <span class="text-[10px] bg-amber-200 text-amber-950 px-2 py-0.5 rounded font-mono font-bold">Admin View</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="p-2.5 rounded-2xl bg-white border border-amber-300 shadow-xs">
+                  <p class="text-[9px] uppercase font-bold text-amber-900">1. Prime Rate</p>
+                  <p id="pdpRateReseller" class="font-price text-xl font-black text-amber-900 mt-0.5">₹799</p>
+                  <p class="text-[9px] text-stone-500">VIP Wholesaler</p>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white border border-emerald-300 shadow-xs">
+                  <p class="text-[9px] uppercase font-bold text-emerald-800">2. Wholesale</p>
+                  <p id="pdpRateWholesale" class="font-price text-xl font-black text-emerald-700 mt-0.5">₹869</p>
+                  <p class="text-[9px] text-stone-500">Direct Mill Lot</p>
+                </div>
+                <div class="p-2.5 rounded-2xl bg-white border border-purple-300 shadow-xs">
+                  <p class="text-[9px] uppercase font-bold text-purple-800">3. Retail / MRP</p>
+                  <p id="pdpRateRetail" class="font-price text-xl font-black text-purple-900 mt-0.5">₹999</p>
+                  <p class="text-[9px] text-stone-500">Catalog MRP</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] pt-1 text-stone-600 border-t border-amber-200">
+                <span>Wholesale Margin: <strong id="pdpResellerMargin" class="text-emerald-700 font-mono font-bold">+₹70</strong></span>
+                <span>Retail Margin: <strong id="pdpRetailMargin" class="text-amber-800 font-mono font-bold">+₹130</strong></span>
+              </div>
+            </div>
+
+            <!-- 2. Color Swatches & Hover Tooltips -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Available Color Variants:</span>
+                <span id="pdpSelectedColorLabel" class="text-xs font-extrabold text-slate-900">101 — Ruby Red</span>
+              </div>
+              
+              <div id="pdpColorSwatchesContainer" class="flex flex-wrap items-center gap-2.5 pt-1">
+                <!-- Rendered with Tooltips by JS -->
+              </div>
+            </div>
+
+            <!-- 3. High-End Tabbed Story & Specifications Container (Wholesome Description Redesign) -->
+            <div class="rounded-3xl border border-slate-200 overflow-hidden shadow-xs bg-white">
+              
+              <!-- Tab Navigation Buttons -->
+              <div class="flex border-b border-slate-200 bg-slate-50 text-xs font-bold">
+                <button id="pdpTabBtnSpecs" onclick="switchPdpTab('specs')" class="flex-1 py-3 px-3 border-b-2 border-slate-900 text-slate-900 bg-white transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                  <span>Craft & Specs</span>
+                </button>
+                <button id="pdpTabBtnStyling" onclick="switchPdpTab('styling')" class="flex-1 py-3 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Styling & Drape</span>
+                </button>
+                <button id="pdpTabBtnCare" onclick="switchPdpTab('care')" class="flex-1 py-3 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5">
+                  <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                  <span>Wash Care</span>
+                </button>
+              </div>
+
+              <!-- Tab Content 1: Craft Story & Detailed Technical Specifications -->
+              <div id="pdpTabContentSpecs" class="p-5 space-y-4">
+                <div>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Editorial Craft Story</h4>
+                  <p id="pdpEditorialStory" class="text-xs text-slate-700 leading-relaxed">
+                    Woven with authentic Indian textile artistry, this exquisite saree merges heritage weaving techniques with modern comfort.
+                  </p>
+                </div>
+
+                <div class="border-t border-amber-200/80 pt-4 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                      <span>🧵</span>
+                      <span>Master Technical Specifications</span>
+                    </h4>
+                    <span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
+                      Surat Quality Checked
+                    </span>
+                  </div>
+
+                  <!-- Properly Aligned 2-Column Luxury Spec Matrix (No Misaligned Text) -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    
+                    <!-- Fabric Quality -->
+                    <div class="spec-tile">
+                      <div class="spec-icon-box bg-amber-100/80 text-amber-900 border border-amber-300/80">
+                        🧵
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-800 block mb-0.5">Fabric Quality</span>
+                        <span id="pdpFabric" class="text-xs font-bold text-stone-900 leading-snug block">Soft Silk Two Tone</span>
+                      </div>
+                    </div>
+
+                    <!-- Border Weave -->
+                    <div class="spec-tile">
+                      <div class="spec-icon-box bg-rose-100/80 text-rose-900 border border-rose-300/80">
+                        👑
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider text-rose-800 block mb-0.5">Border Weave</span>
+                        <span id="pdpBorder" class="text-xs font-bold text-stone-900 leading-snug block">Narayan Peth Dual Zari</span>
+                      </div>
+                    </div>
+
+                    <!-- Pallu Concept -->
+                    <div class="spec-tile">
+                      <div class="spec-icon-box bg-amber-100/80 text-amber-900 border border-amber-300/80">
+                        ✨
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-800 block mb-0.5">Pallu Concept</span>
+                        <span id="pdpPallu" class="text-xs font-bold text-stone-900 leading-snug block">Rich Woven Lagadi Pallu</span>
+                      </div>
+                    </div>
+
+                    <!-- Blouse Piece -->
+                    <div class="spec-tile">
+                      <div class="spec-icon-box bg-sky-100/80 text-sky-900 border border-sky-300/80">
+                        ✂️
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider text-sky-800 block mb-0.5">Blouse Piece</span>
+                        <span id="pdpBlouse" class="text-xs font-bold text-stone-900 leading-snug block">Contrast Concept (0.80 Mtr)</span>
+                      </div>
+                    </div>
+
+                    <!-- Saree Length -->
+                    <div class="spec-tile">
+                      <div class="spec-icon-box bg-emerald-100/80 text-emerald-900 border border-emerald-300/80">
+                        📏
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-800 block mb-0.5">Saree Length</span>
+                        <span id="pdpLength" class="text-xs font-bold text-stone-900 leading-snug block">6.30 Metres (5.50m + 0.80m)</span>
+                      </div>
+                    </div>
+
+                    <!-- Weight & Feel -->
+                    <div class="spec-tile">
+                      <div class="spec-icon-box bg-purple-100/80 text-purple-900 border border-purple-300/80">
+                        ⚖️
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider text-purple-800 block mb-0.5">Weight & Fall</span>
+                        <span id="pdpWeight" class="text-xs font-bold text-stone-900 leading-snug block">Approx 650g • Fluid Drape</span>
+                      </div>
+                    </div>
+
+                    <!-- Origin -->
+                    <div class="spec-tile sm:col-span-2 bg-gradient-to-r from-amber-50/80 via-white to-orange-50/60 border border-amber-300">
+                      <div class="spec-icon-box bg-amber-200/80 text-amber-950 border border-amber-400">
+                        🏛️
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <span class="text-[9px] font-extrabold uppercase tracking-wider text-amber-900 block mb-0.5">Manufacturing Origin</span>
+                        <span id="pdpOrigin" class="text-xs font-black text-stone-900 leading-snug block">Surat, Gujarat</span>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab Content 2: Drape & Styling Guide -->
+              <div id="pdpTabContentStyling" class="hidden p-5 space-y-4 text-xs">
+                <div>
+                  <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
+                    <i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Best Suited Occasions
+                  </h4>
+                  <p id="pdpOccasionText" class="text-slate-600 leading-relaxed">
+                    Grand Weddings, Traditional Pujas, Family Celebrations & Boutique Showroom Displays.
+                  </p>
+                </div>
+                <div class="border-t border-slate-100 pt-3">
+                  <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
+                    <i data-lucide="gem" class="w-4 h-4 text-amber-500"></i> Recommended Jewelry & Styling
+                  </h4>
+                  <p id="pdpJewelryText" class="text-slate-600 leading-relaxed">
+                    Pairs magnificently with traditional matte gold temple jewelry, antique Kundan chokers, or elegant jhumkas.
+                  </p>
+                </div>
+                <div class="border-t border-slate-100 pt-3">
+                  <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1">
+                    <i data-lucide="scissors" class="w-4 h-4 text-amber-500"></i> Blouse Tailoring Suggestions
+                  </h4>
+                  <p class="text-slate-600 leading-relaxed">
+                    Unstitched 0.80 Mtr contrast fabric provided. Recommended with elbow-length sleeves highlighting the woven border pattern or a sophisticated boat neckline.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Tab Content 3: Wash Care & Preservation -->
+              <div id="pdpTabContentCare" class="hidden p-5 space-y-3 text-xs">
+                <div class="flex items-start gap-3 p-3 rounded-2xl bg-amber-50/60 border border-amber-200/60">
+                  <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                  <div>
+                    <h5 class="font-bold text-amber-900">Dry Clean Only Recommended</h5>
+                    <p id="pdpCareText" class="text-amber-800/90 mt-0.5">
+                      To preserve the radiant luster and intricate metallic zari weave, professional dry cleaning is strictly recommended.
+                    </p>
+                  </div>
+                </div>
+                <div class="divide-y divide-slate-100 text-slate-600">
+                  <div class="py-2 flex items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Store wrapped in pure breathable cotton or muslin fabric.</span>
+                  </div>
+                  <div class="py-2 flex items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Never spray perfumes directly onto the fabric or zari borders.</span>
+                  </div>
+                  <div class="py-2 flex items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Steam iron on low/silk setting strictly on the reverse side.</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 4. Direct Mill Order Desk Card -->
+            <div class="p-4 rounded-3xl bg-slate-50 border border-slate-200 flex items-center justify-between shadow-xs">
+              <div class="flex items-center gap-3">
+                <div class="relative w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-base shadow-xs">
+                  <span id="pdpStaffAvatarLetters">SS</span>
+                  <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                </div>
+                <div>
+                  <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Direct Mill Order Desk</p>
+                  <p id="pdpStaffName" class="text-sm font-bold text-slate-900">Saurashtra Sarees</p>
+                  <p id="pdpStaffFirm" class="text-[11px] text-slate-500 font-medium">Surat Direct Mill • +91 98794 71039</p>
+                </div>
+              </div>
+              <a id="pdpStaffCallBtn" href="tel:+919879471039" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl text-slate-800 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs">
+                <span>📞</span>
+                <span>Call Desk</span>
+              </a>
+            </div>
+
+            <!-- 5. Add to Cart & Primary 1-Click WhatsApp Booking -->
+            <div class="space-y-2.5 pt-1">
+              <!-- Add to Order Selection Cart Button -->
+              <button id="pdpAddToCartBtn" onclick="addCurrentPdpToCart()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-xl shadow-amber-500/25 transition-all hover:scale-[1.01]">
+                <span class="text-base">🛍️</span>
+                <span id="pdpAddToCartBtnText">Add to Cart</span>
+              </button>
+
+              <button id="pdpWhatsAppBtn" onclick="sendPdpWhatsApp()" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-md shadow-emerald-600/20 transition-all hover:scale-[1.01]">
+                <span class="text-base">💬</span>
+                <span id="pdpWhatsAppBtnText">Inquire & Order via WhatsApp</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="copyPdpSpecs()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-500"></i>
+                  <span>Copy Specs</span>
+                </button>
+                <button onclick="shareCurrentColorLink()" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-700"></i>
+                  <span>Share This Color</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- SECTION: RELATED CATALOGUES (YOU MAY ALSO LIKE)                     -->
+      <!-- ================================================================== -->
+      <section class="mt-20 pt-10 border-t border-slate-200">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-slate-900">You May Also Like</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Explore complementary collections from the same manufacturing line</p>
+          </div>
+          <button onclick="navigateToHome()" class="text-xs font-bold text-brand-maroon hover:underline">
+            View All Catalogs ↗
+          </button>
+        </div>
+
+        <div id="pdpRelatedGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Mobile Sticky Bottom Action Bar (100% Light Luxury Glassmorphism) -->
+    <div id="pdpMobileStickyBar" class="lg:hidden mobile-sticky-action-bar flex items-center justify-between gap-2.5">
+      <div class="flex flex-col">
+        <span class="text-[9px] uppercase tracking-wider text-stone-500 font-extrabold">Price Rate</span>
+        <span id="pdpMobilePrice" class="font-price text-xl font-black text-stone-900 leading-tight">₹1,849</span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-1 justify-end">
+        <button onclick="addCurrentPdpToCart()" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-md shadow-amber-500/20">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span>+ Cart</span>
+        </button>
+        <button onclick="sendPdpWhatsApp()" class="py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/25">
+          <i data-lucide="message-circle" class="w-4 h-4 fill-current"></i>
+          <span id="pdpMobileWhatsAppText">Order</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Info & Policy Modal for Showroom Pages (100% Light Luxury Modal) -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-md overflow-y-auto">
+    <div class="relative w-full max-w-2xl bg-white border-2 border-amber-200/90 rounded-3xl overflow-hidden shadow-2xl my-8 text-stone-800">
+      
+      <!-- Modal Header -->
+      <div class="p-6 border-b border-amber-200/80 flex items-center justify-between bg-gradient-to-r from-amber-50 via-white to-orange-50">
+        <div>
+          <h3 id="infoModalTitle" class="font-serif text-xl font-bold text-stone-900 flex items-center gap-2">
+            Page Title
+          </h3>
+          <p id="infoModalSubtitle" class="text-xs text-amber-800 font-semibold mt-0.5">Showroom Guidelines</p>
+        </div>
+        <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full bg-amber-100/80 hover:bg-amber-200 flex items-center justify-center text-amber-900 transition-all">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Content Body -->
+      <div id="infoModalContent" class="p-6 sm:p-7 max-h-[70vh] overflow-y-auto space-y-4 text-xs text-stone-700 leading-relaxed">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-amber-50/70 border-t border-amber-200/80 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 text-stone-600 text-[11px] font-medium">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-700"></i>
+          <span>Support: 09:00 AM–07:00 PM (Mon–Sat)</span>
+        </div>
+        <button onclick="closeInfoModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition-all shadow-xs">
+          Close Window
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL: B2B WHOLESALE SELECTION CART & LUXURY ORDER PDF GENERATOR       -->
+  <!-- ====================================================================== -->
+  <div id="orderCartModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-md overflow-y-auto animate-fadeIn">
+    <div class="relative w-full max-w-2xl bg-white border-2 border-amber-300 rounded-3xl overflow-hidden shadow-2xl my-4 text-stone-800 flex flex-col max-h-[92vh]">
+      
+      <!-- Cart Header -->
+      <div class="p-4 sm:p-5 border-b border-amber-200/90 flex items-center justify-between bg-gradient-to-r from-amber-50 via-white to-orange-50 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-500/20">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-stone-900 flex items-center gap-2">
+              <span>B2B Wholesale Order Cart</span>
+              <span id="cartCountBadgeModal" class="text-xs bg-amber-100 text-amber-950 font-sans px-2 py-0.5 rounded-full font-bold border border-amber-300">0 Items</span>
+            </h3>
+            <p id="cartFirmSubhead" class="text-[11px] text-amber-900/80 font-medium">Saurashtra Sarees • Surat Mill Direct Wholesale</p>
+          </div>
+        </div>
+
+        <button onclick="toggleCartModal(false)" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Dedicated Sales Desk Banner in Cart -->
+      <div class="px-4 py-2.5 bg-amber-50/80 border-b border-amber-200/70 flex items-center justify-between text-xs shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-stone-600 font-medium">Assigned Representative:</span>
+          <strong id="cartAssignedStaffName" class="text-stone-900 font-bold">Nayan Patel [Founder]</strong>
+        </div>
+        <a id="cartAssignedStaffPhoneLink" href="tel:+919879471039" class="text-amber-800 font-bold hover:underline flex items-center gap-1 font-mono text-[11px]">
+          <i data-lucide="phone" class="w-3 h-3 text-amber-600"></i>
+          <span id="cartAssignedStaffPhoneText">+91 98794 71039</span>
+        </a>
+      </div>
+
+      <!-- Scrollable Cart Content -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+        
+        <!-- Cart Items List Container -->
+        <div id="cartItemsContainer" class="space-y-3">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+
+        <!-- Empty Cart Notice -->
+        <div id="cartEmptyState" class="hidden text-center py-12 space-y-3">
+          <div class="w-16 h-16 mx-auto rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+            <i data-lucide="shopping-bag" class="w-7 h-7"></i>
+          </div>
+          <h4 class="font-serif text-lg font-bold text-stone-800">Your Order Cart is Empty</h4>
+          <p class="text-xs text-stone-500 max-w-sm mx-auto">Browse our 132 curated collections, pick your favorite saree colors, and tap "Add to Order Cart".</p>
+          <button onclick="toggleCartModal(false)" class="px-4 py-2 bg-[#8b1d40] text-white rounded-xl text-xs font-bold hover:bg-[#721533] transition-colors">
+            Browse Saree Lookbook
+          </button>
+        </div>
+
+        <!-- Order Summary & Buyer Input Details (Shown when cart has items) -->
+        <div id="cartOrderDetailsBox" class="space-y-4 pt-3 border-t border-stone-200">
+          
+          <!-- Pure Price Summary (NO GST, NO Extra Charges) -->
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-2">
+            <div class="flex items-center justify-between text-xs text-stone-600">
+              <span>Total Saree Quantity:</span>
+              <strong id="cartSummaryTotalQty" class="font-mono text-stone-900 font-bold text-sm">0 Sarees</strong>
+            </div>
+            <div class="flex items-baseline justify-between pt-1 border-t border-amber-200/80">
+              <div>
+                <span class="text-xs font-bold text-stone-900 uppercase tracking-wide">Total Commercial Amount:</span>
+                <p class="text-[10px] text-amber-800/80 font-bold mt-0.5">Strict Direct Mill Commercial Pricing • NO GST & NO Extra Charges Included</p>
+              </div>
+              <span id="cartSummaryTotalPrice" class="font-price text-2xl font-black text-stone-900">₹0</span>
+            </div>
+          </div>
+
+          <!-- Buyer Information (Optional, reflected in Order PDF and WhatsApp) -->
+          <div class="space-y-2">
+            <label class="block text-[11px] font-bold text-stone-700 uppercase">Buyer & Boutique Information (Optional for PDF & Dispatch)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <input 
+                type="text" 
+                id="cartBuyerName" 
+                placeholder="Boutique / Buyer Name" 
+                class="px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-amber-600 font-medium text-stone-800"
+              >
+              <input 
+                type="text" 
+                id="cartBuyerCity" 
+                placeholder="City & State (e.g. Jaipur, Surat)" 
+                class="px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-amber-600 font-medium text-stone-800"
+              >
+            </div>
+            <textarea 
+              id="cartBuyerNotes" 
+              rows="1" 
+              placeholder="Order notes / specific packaging instructions (optional)..." 
+              class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:outline-none focus:border-amber-600 text-stone-800"
+            ></textarea>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Cart Action Footer -->
+      <div id="cartModalFooter" class="p-4 sm:p-5 bg-stone-50 border-t border-amber-200/90 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        <button onclick="clearCart()" class="text-xs text-rose-700 hover:text-rose-900 font-bold hover:underline flex items-center gap-1">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Clear Cart</span>
+        </button>
+
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <!-- 1. Download PDF Button -->
+          <button 
+            type="button" 
+            onclick="downloadOrderPdf()" 
+            id="btnDownloadOrderPdf" 
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border-2 border-amber-300 font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all"
+          >
+            <i data-lucide="file-down" class="w-4 h-4 text-amber-700"></i>
+            <span>Download Order PDF</span>
+          </button>
+
+          <!-- 2. Send Order to WhatsApp -->
+          <button 
+            type="button" 
+            onclick="sendOrderWhatsApp()" 
+            class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/25 transition-all"
+          >
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Send Order via WhatsApp</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Hidden Luxury Order PDF Template (For High-Fidelity Canvas/PDF Export) -->
+  <div id="orderPdfContainerWrapper" class="fixed left-[-9999px] top-[-9999px] z-[-1] pointer-events-none opacity-0">
+    <div id="orderPdfPrintTemplate" style="width: 794px; min-height: 1123px; background: #ffffff; color: #1c1917; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; padding: 40px; box-sizing: border-box; border: 4px solid #8b1d40; position: relative; overflow: hidden;">
+      
+      <!-- Regal Diagonal Watermark Across Entire Order Invoice -->
+      <div style="position: absolute; top: 45%; left: 5%; width: 90%; text-align: center; transform: rotate(-28deg); font-size: 60px; font-weight: 900; color: rgba(139, 29, 64, 0.035); text-transform: uppercase; letter-spacing: 14px; pointer-events: none; z-index: 0; user-select: none;">
+        SURAT MILL DIRECT • VERIFIED WEAVE
+      </div>
+      
+      <!-- Regal Gold Accent Border Header -->
+      <div style="border-bottom: 3px double #d4af37; padding-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="background: #8b1d40; color: #ffffff; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; border: 2px solid #d4af37;">🥻</div>
+            <div>
+              <h1 id="pdfHeaderFirmName" style="font-family: 'Playfair Display', Georgia, serif; font-size: 26px; font-weight: 900; color: #8b1d40; margin: 0; line-height: 1.1;">Saurashtra Sarees</h1>
+              <p id="pdfHeaderFirmTagline" style="font-size: 11px; font-weight: 800; color: #d4af37; text-transform: uppercase; letter-spacing: 2px; margin: 2px 0 0 0;">Make Occasion Better • Surat Mill Direct Wholesale</p>
+            </div>
+          </div>
+          <p style="font-size: 10px; color: #57534e; margin: 8px 0 0 0; line-height: 1.4;">
+            A-1001, Rajhans Fabrizo, Near Polaris Textile City, Magob, Surat, Gujarat – 395010<br>
+            Mill Inquiries: +91 98794 71039 / +91 99136 43433 • saurashtrasarees@gmail.com
+          </p>
+        </div>
+
+        <div style="text-align: right;">
+          <span style="background: #8b1d40; color: #ffffff; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 20px; border: 1px solid #d4af37; display: inline-block;">OFFICIAL WHOLESALE ORDER</span>
+          <p id="pdfOrderId" style="font-family: monospace; font-size: 12px; font-weight: 800; color: #1c1917; margin: 8px 0 2px 0;">ORD-20261128-001</p>
+          <p id="pdfOrderDate" style="font-size: 10px; color: #78716c; margin: 0;">Date: 28 Nov 2026</p>
+        </div>
+      </div>
+
+      <!-- Buyer & Desk Metadata Cards -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0;">
+        <div style="background: #fdfbf7; border: 1px solid #fef3c7; border-radius: 12px; padding: 12px;">
+          <p style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #8b1d40; margin: 0 0 4px 0; letter-spacing: 1px;">CUSTOMER / BOUTIQUE DETAILS</p>
+          <h4 id="pdfBuyerName" style="font-size: 14px; font-weight: 800; color: #1c1917; margin: 0;">Valued Trade Partner</h4>
+          <p id="pdfBuyerCity" style="font-size: 11px; color: #57534e; margin: 2px 0 0 0;">Destination: Surat, India</p>
+          <p id="pdfBuyerNotes" style="font-size: 10px; color: #78716c; margin: 4px 0 0 0; font-style: italic;"></p>
+        </div>
+
+        <div style="background: #fdfbf7; border: 1px solid #fef3c7; border-radius: 12px; padding: 12px;">
+          <p style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #8b1d40; margin: 0 0 4px 0; letter-spacing: 1px;">ASSIGNED MANAGEMENT DESK</p>
+          <h4 id="pdfStaffName" style="font-size: 14px; font-weight: 800; color: #1c1917; margin: 0;">Nayan Patel [Founder]</h4>
+          <p id="pdfStaffPhone" style="font-size: 11px; font-family: monospace; font-weight: 700; color: #059669; margin: 2px 0 0 0;">Direct: +91 98794 71039</p>
+          <p style="font-size: 10px; color: #78716c; margin: 2px 0 0 0;">Mill Executive Desk • Direct Factory Allocation</p>
+        </div>
+      </div>
+
+      <!-- Itemized Saree Order Table -->
+      <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px;">
+        <thead>
+          <tr style="background: #8b1d40; color: #ffffff; text-align: left;">
+            <th style="padding: 10px 8px; border: 1px solid #701633; width: 35px; text-align: center;">#</th>
+            <th style="padding: 10px 8px; border: 1px solid #701633; width: 55px; text-align: center;">Photo</th>
+            <th style="padding: 10px 8px; border: 1px solid #701633;">Catalog Name & SKU</th>
+            <th style="padding: 10px 8px; border: 1px solid #701633;">Colorway / Shade</th>
+            <th style="padding: 10px 8px; border: 1px solid #701633; text-align: center; width: 50px;">Qty</th>
+            <th style="padding: 10px 8px; border: 1px solid #701633; text-align: right; width: 90px;">Pure Rate (₹)</th>
+            <th style="padding: 10px 8px; border: 1px solid #701633; text-align: right; width: 100px;">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="pdfTableBody">
+          <!-- Dynamically populated by JS with exact photo, sku, color, and pure rate -->
+        </tbody>
+        <tfoot>
+          <tr style="background: #fdfbf7; border-top: 2px solid #8b1d40;">
+            <td colspan="4" style="padding: 12px 8px; font-weight: 800; text-align: right; font-size: 12px; color: #8b1d40;">
+              TOTAL ORDER AMOUNT (PURE COMMERCIAL VALUE):
+            </td>
+            <td id="pdfTotalQty" style="padding: 12px 8px; font-weight: 800; text-align: center; font-size: 12px; font-family: monospace;">0</td>
+            <td style="padding: 12px 8px; font-size: 10px; color: #78716c; text-align: right;">(No Extra Taxes)</td>
+            <td id="pdfTotalAmount" style="padding: 12px 8px; font-weight: 900; text-align: right; font-size: 16px; color: #1c1917; font-family: 'Plus Jakarta Sans', sans-serif;">₹0</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- Strict Mill Direct Assurance & No-Tax Notice -->
+      <div style="margin-top: 24px; padding: 12px 16px; background: #fefce8; border: 1px solid #fef08a; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #713f12;">
+        <span><strong>Pricing Policy:</strong> Pure mill direct manufacturing rate. Strictly NO GST or extra handling charges included.</span>
+        <span><strong>Dispatch Hub:</strong> Magob Mill Facility (24–48h Dispatch)</span>
+      </div>
+
+      <!-- Executive Footer, Official Embossed Seal & Signature Blocks -->
+      <div style="position: absolute; bottom: 35px; left: 40px; right: 40px; border-top: 2px solid #d4af37; padding-top: 15px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10px; color: #57534e;">
+        <div>
+          <strong style="color: #8b1d40; font-size: 11px;">Saurashtra Sarees • Surat Mill Direct</strong><br>
+          Nayan Patel [Founder] • Chetan Patel [Co-Founder]<br>
+          A-1001, Rajhans Fabrizo, Near Polaris Textile City, Magob, Surat – 395010
+        </div>
+        
+        <!-- Official Red & Gold Circular Embossed Mill Seal -->
+        <div style="border: 2.5px double #b45309; border-radius: 50%; width: 84px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(circle, #fffdfa 0%, #fef3c7 100%); box-shadow: inset 0 0 8px rgba(180, 83, 9, 0.2); transform: rotate(-6deg);">
+          <span style="font-size: 7.5px; font-weight: 900; color: #8b1d40; text-transform: uppercase; letter-spacing: 0.5px;">AUTHENTIC</span>
+          <span style="font-size: 16px; margin: -2px 0;">👑</span>
+          <span style="font-size: 6.5px; font-weight: 800; color: #b45309; text-transform: uppercase; letter-spacing: 0.5px;">MILL DIRECT</span>
+          <span style="font-size: 6px; font-weight: 700; color: #78716c;">SURAT • EST 2014</span>
+        </div>
+
+        <div style="text-align: right;">
+          <p style="margin: 0 0 15px 0; color: #a8a29e; font-weight: bold;">Authorized Allocation Stamp</p>
+          <p style="font-size: 9px; color: #78716c; margin: 0;">Digitally Certified via Vellum Engine</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Video Reel Modal -->
+ 
+
+  <!-- VIDEO MODAL DIALOG -->
+  <div id="videoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div class="relative w-full max-w-3xl bg-stone-950 rounded-3xl overflow-hidden border border-white/20 shadow-2xl space-y-3 p-4">
+      <div class="flex items-center justify-between text-white px-2">
+        <h4 id="videoModalTitle" class="font-serif font-bold text-sm">Saree Reel Video</h4>
+        <button onclick="closeVideoModal()" class="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="aspect-video bg-black rounded-2xl overflow-hidden flex items-center justify-center">
+        <iframe id="videoIframe" src="" class="w-full h-full" allow="autoplay" allowfullscreen></iframe>
+      </div>
+      <div class="flex items-center justify-between text-xs text-stone-400 px-2">
+        <span>Recorded directly at Surat studio</span>
+        <a id="videoDriveLink" href="#" target="_blank" class="text-amber-400 hover:underline flex items-center gap-1 font-bold">
+          <span>Open Video in Drive ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTER IMPERIAL FOOTER -->
+  <footer id="dynamicMasterFooter" class="bg-stone-950 text-white border-t-2 border-amber-500/40 pt-14 pb-10 px-4 sm:px-6 lg:px-8 mt-auto shadow-2xl">
     <div class="max-w-7xl mx-auto space-y-10">
       
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
-        
-        <!-- Col 1: Brand Heritage -->
-        <div class="space-y-3.5">
-          <div class="flex items-center gap-3">
-            <img src="assets/saurashtra-sarees-logo.jpg" alt="Saurashtra Sarees" class="h-11 w-auto object-contain bg-white rounded-xl p-1 shadow-sm">
-            <div>
-              <h4 class="font-serif text-lg font-bold text-white tracking-tight">Saurashtra Sarees</h4>
-              <p class="text-[10px] text-amber-400 font-bold tracking-widest uppercase mt-0.5">Make Occasion Better • 10+ Years Mill Direct</p>
-            </div>
+      <!-- Representative & Support Live Desk Card -->
+      <div class="bg-stone-900/90 border border-amber-400/30 p-6 sm:p-8 rounded-3xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Live Sales & Support Desk</span>
           </div>
-          <p class="text-xs text-stone-400 leading-relaxed">
-            Direct factory manufacturing and super-stockist distribution hub situated in Magob, Surat. Dedicated to providing premium Indian handloom and powerloom weaves to boutique owners, wholesale stockists, and portal sellers worldwide.
+          <h3 id="footerRepHeading" class="font-serif text-xl sm:text-2xl font-bold text-white">
+            Assigned Sales Representative
+          </h3>
+          <p id="footerRepDetails" class="text-xs text-stone-300 max-w-xl leading-relaxed">
+            Direct mill manufacturing and super-stockist supply. Contact your dedicated representative for bulk bookings, custom packing, and priority logistics.
           </p>
         </div>
 
-        <!-- Col 2: Registered Atelier Coordinates -->
-        <div class="space-y-3 text-xs text-stone-300">
-          <h5 class="font-bold text-amber-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+          <a id="footerCallRepBtn" href="tel:+919879471039" class="px-5 py-3 rounded-xl bg-amber-50 hover:bg-white text-stone-900 font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all">
+            <span class="text-base">📞</span>
+            <span id="footerCallRepText">Call Sales Desk</span>
+          </a>
+          <a id="footerWhatsAppRepBtn" href="https://api.whatsapp.com/send?phone=919879471039" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all">
+            <span class="text-base">💬</span>
+            <span>WhatsApp Desk</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Mill Coordinates & Management Desks -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-stone-300 border-t border-stone-800 pt-8">
+        <div class="space-y-2">
+          <h5 id="footerFirmName" class="font-serif font-bold text-base text-white">Saurashtra Sarees</h5>
+          <p id="footerFirmTagline" class="text-amber-400 text-[10px] uppercase font-bold tracking-wider">Make Occasion Better</p>
+          <p class="text-stone-400 leading-relaxed pt-1">
+            Central Mill Manufacturing & Super Stockist Distribution Hub. Serving boutique owners and wholesale partners nationwide.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h6 class="font-bold text-amber-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Surat Atelier Coordinates
-          </h5>
-          <p id="firmFooterAddress" class="leading-relaxed text-stone-300">
-            A-1001, Rajhans Fabrizo, Near Polaris Textile City, Magob, Surat, Gujarat – 395010
+          </h6>
+          <p id="footerFirmAddress" class="leading-relaxed text-stone-300">
+            A-1001, Rajhans Fabrizo, Near Polaris Textile City, BRTS Road, Magob, Surat, Gujarat – 395010
           </p>
-          <p class="text-stone-400 text-[11px]">
-            Operating Hours: <strong class="text-stone-200">10:00 AM – 07:00 PM</strong> (Monday–Saturday)
-          </p>
+          <p id="footerFirmTimings" class="text-stone-400">10:00 AM – 07:00 PM (Monday–Saturday)</p>
           <a href="https://maps.app.goo.gl/zUFKsVaYb4rvTaiD6" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-semibold text-xs pt-1 transition-colors">
-            <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Open in Google Maps ↗
+            <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Google Maps Location ↗
           </a>
         </div>
 
-        <!-- Col 3: Direct Management Desks & Email -->
-        <div class="space-y-3 text-xs text-stone-300">
-          <h5 class="font-bold text-amber-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Direct Management Desks
-          </h5>
+        <div class="space-y-2">
+          <h6 class="font-bold text-amber-300 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+            <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-400"></i> Direct Management Desks
+          </h6>
           <div class="space-y-1.5">
-            <p>Nayan Patel <span class="text-amber-400 text-xs font-semibold">[Founder]</span>: <a href="tel:+919879471039" class="text-white hover:text-amber-300 font-bold ml-1 transition-colors">+91 98794 71039</a></p>
-            <p>Chetan Patel <span class="text-amber-400 text-xs font-semibold">[Co-Founder]</span>: <a href="tel:+919913643433" class="text-white hover:text-amber-300 font-bold ml-1 transition-colors">+91 99136 43433</a></p>
+            <p>Nayan Patel <span class="text-amber-300 font-bold text-xs">[Founder]</span>: <a href="tel:+919879471039" class="text-white hover:text-amber-200 font-bold ml-1 transition-colors">+91 98794 71039</a></p>
+            <p>Chetan Patel <span class="text-amber-300 font-bold text-xs">[Co-Founder]</span>: <a href="tel:+919913643433" class="text-white hover:text-amber-200 font-bold ml-1 transition-colors">+91 99136 43433</a></p>
           </div>
-          <div class="pt-2 border-t border-stone-800">
-            <p class="text-stone-400 text-[11px]">Official Email:</p>
-            <a href="mailto:saurashtrasarees@gmail.com" class="text-white hover:text-amber-300 font-semibold transition-colors">
+          <div class="pt-2 border-t border-amber-400/30">
+            <span class="text-amber-200/80 block text-[11px]">Official Firm Email:</span>
+            <a id="footerFirmEmail" href="mailto:saurashtrasarees@gmail.com" class="text-white hover:text-amber-300 font-semibold transition-colors">
               saurashtrasarees@gmail.com
             </a>
           </div>
         </div>
-
-        <!-- Col 4: Dispatch & Mill Assurance -->
-        <div class="space-y-3 text-xs text-stone-300">
-          <h5 class="font-bold text-amber-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Mill Direct Assurance
-          </h5>
-          <div class="space-y-2 text-stone-400 text-xs">
-            <p class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>100% Verified Handloom Lots</span>
-            </p>
-            <p class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>Direct Loom-to-Store Rates</span>
-            </p>
-            <p class="flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>24–48h Express Logistics Dispatch</span>
-            </p>
-          </div>
-        </div>
-
       </div>
 
       <!-- Copyright Bar with Shakti Develops Attribution -->
-      <div class="border-t border-stone-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
-        <p id="footerCopyright" class="font-bold text-stone-300">© 2014–2026 Saurashtra Sarees. All rights reserved.</p>
+      <div class="border-t border-amber-400/30 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-amber-200/80">
+        <p id="footerCopyright" class="font-bold text-stone-200">© 2014–2026 Saurashtra Sarees. All rights reserved.</p>
         
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="text-stone-400">Vellum Architecture by</span>
+          <span class="text-amber-200/70">Vellum Architecture by</span>
           <a href="mailto:bindugrid@gmail.com" class="inline-flex items-center hover:opacity-90 transition-opacity" title="Shakti Develops">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 64" class="h-6 w-auto" fill="none">
               <defs>
                 <style type="text/css">
                   .brand-nav-title { font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 900; }
                 </style>
-                <linearGradient id="sd-idx-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient id="sd-cat-accent" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="#F59E0B"/>
                   <stop offset="100%" stop-color="#FDE68A"/>
                 </linearGradient>
-                <linearGradient id="sd-idx-plat" x1="0%" y1="0%" x2="0%" y2="100%">
+                <linearGradient id="sd-cat-plat" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stop-color="#FFFFFF"/>
                   <stop offset="100%" stop-color="#CBD5E1"/>
                 </linearGradient>
               </defs>
               <g transform="translate(34, 32) scale(0.22)">
-                <polygon points="-122,-86 -10,-86 -28,-50 -86,-50 -46,-6 -106,-6 -132,-46" fill="url(#sd-idx-accent)"/>
-                <polygon points="-84,10 -24,10 2,50 -10,88 -124,88 -106,52 -46,52" fill="url(#sd-idx-accent)"/>
-                <path d="M 14 -86 L 76 -86 C 128 -86 158 -48 158 1 C 158 50 128 88 76 88 L 14 88 L 14 52 L 74 52 C 104 52 120 32 120 1 C 120 -30 104 -50 74 -50 L 14 -50 Z" fill="url(#sd-idx-plat)"/>
-                <circle cx="72" cy="1" r="14" fill="url(#sd-idx-accent)"/>
+                <polygon points="-122,-86 -10,-86 -28,-50 -86,-50 -46,-6 -106,-6 -132,-46" fill="url(#sd-cat-accent)"/>
+                <polygon points="-84,10 -24,10 2,50 -10,88 -124,88 -106,52 -46,52" fill="url(#sd-cat-accent)"/>
+                <path d="M 14 -86 L 76 -86 C 128 -86 158 -48 158 1 C 158 50 128 88 76 88 L 14 88 L 14 52 L 74 52 C 104 52 120 32 120 1 C 120 -30 104 -50 74 -50 L 14 -50 Z" fill="url(#sd-cat-plat)"/>
+                <circle cx="72" cy="1" r="14" fill="url(#sd-cat-accent)"/>
                 <circle cx="72" cy="1" r="5" fill="#FFFFFF"/>
               </g>
               <text x="82" y="42" class="brand-nav-title" font-size="28" letter-spacing="-0.5">
-                <tspan fill="url(#sd-idx-accent)">Shakti </tspan><tspan fill="url(#sd-idx-plat)">Develops</tspan>
+                <tspan fill="url(#sd-cat-accent)">Shakti </tspan><tspan fill="url(#sd-cat-plat)">Develops</tspan>
               </text>
             </svg>
           </a>
@@ -753,54 +1272,38 @@
     </div>
   </footer>
 
-  <!-- Mobile Bottom Floating Action Bar (Visible only on smartphones) -->
-  <aside class="mobile-bottom-dock" aria-label="Mobile Quick Contacts">
-    <a href="https://api.whatsapp.com/send?phone=919879471039&text=Hello%20Nayan%20Patel,%20I%20would%20like%20to%20inquire%20about%20Saurashtra%20Sarees%20wholesale%20dealership." target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white shadow-md">
-      <i data-lucide="message-circle" class="w-4 h-4"></i>
-      <span>WhatsApp Desk</span>
-    </a>
-    <a href="tel:+919879471039" class="bg-[#8b1d40] hover:bg-[#701633] text-white shadow-md">
-      <i data-lucide="phone" class="w-4 h-4"></i>
-      <span>Call Desk</span>
-    </a>
-  </aside>
+  <!-- Fullscreen High-Resolution Saree Lightbox Zoom Modal -->
+  <div id="pdpLightboxModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4 select-none">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white">
+      <div class="flex items-center gap-3">
+        <span id="lightboxTitle" class="font-serif text-sm sm:text-base font-bold text-amber-300">Saree View</span>
+        <span id="lightboxCounter" class="text-xs font-mono bg-white/15 px-2.5 py-0.5 rounded-full">1 / 5</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleLightboxZoom()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition-all">
+          <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          <span id="lightboxZoomBtnText">2x Zoom</span>
+        </button>
+        <button type="button" onclick="closePdpLightbox()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-rose-600 text-white flex items-center justify-center transition-all">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
 
-  <script>
-    // Handle Public Wholesale Inquiry Submission
-    function handlePublicInquiry(e) {
-      e.preventDefault();
-      var name = document.getElementById('inqName').value.trim();
-      var business = document.getElementById('inqBusiness').value.trim();
-      var city = document.getElementById('inqCity').value.trim();
-      var volume = document.getElementById('inqVolume').value;
-      var notes = document.getElementById('inqNotes').value.trim();
+    <div class="relative flex-1 w-full max-w-5xl flex items-center justify-center overflow-auto my-2">
+      <button type="button" onclick="prevPdpAngle()" class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white text-white hover:text-stone-900 backdrop-blur-md flex items-center justify-center transition-all z-20">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <img id="pdpLightboxImg" src="" referrerpolicy="no-referrer" onclick="toggleLightboxZoom()" alt="Zoomed Saree" class="max-h-[82vh] max-w-full object-contain rounded-2xl transition-transform duration-300 cursor-zoom-in">
+      <button type="button" onclick="nextPdpAngle()" class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/20 hover:bg-white text-white hover:text-stone-900 backdrop-blur-md flex items-center justify-center transition-all z-20">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
 
-      var msg = "Hello Nayan Patel,\n\nI would like to apply for wholesale dealership with Saurashtra Sarees:\n" +
-                "• Name: " + name + "\n" +
-                "• Firm / Boutique: " + business + "\n" +
-                "• Location: " + city + "\n" +
-                "• Expected Volume: " + volume + "\n";
-      if (notes) {
-        msg += "• Requirements: " + notes + "\n";
-      }
-      msg += "\nPlease share factory terms and catalog onboarding.";
+    <p class="text-[11px] text-stone-400">Tap image to zoom • Swipe or use ← / → arrows to switch angles • Esc to close</p>
+  </div>
 
-      var whatsappUrl = "https://api.whatsapp.com/send?phone=919879471039&text=" + encodeURIComponent(msg);
-      window.open(whatsappUrl, '_blank');
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-      if (window.vellumAdapter) {
-        var coords = window.vellumAdapter.getAtelierCoordinates('saurashtra');
-        var atelierEl = document.getElementById('firmAtelierAddress');
-        var footerEl = document.getElementById('firmFooterAddress');
-        if (atelierEl) atelierEl.textContent = coords;
-        if (footerEl) footerEl.textContent = coords;
-      }
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    });
-  </script>
+  <!-- Main Application Script -->
+  <script src="app.js?v=20261130-01"></script>
 </body>
 </html>

@@ -91,6 +91,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderSavedLinks();
   });
 
+  try { switchTab('stock'); } catch (e) { console.warn('switchTab error:', e); }
   if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
 });
 
@@ -126,6 +127,7 @@ function switchTab(tabId) {
     }
   });
 
+  try { switchTab('stock'); } catch (e) { console.warn('switchTab error:', e); }
   if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
 }
 
@@ -1102,6 +1104,7 @@ function renderFirmProfilesUI() {
     `;
   }).join('');
 
+  try { switchTab('stock'); } catch (e) { console.warn('switchTab error:', e); }
   if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
 }
 
