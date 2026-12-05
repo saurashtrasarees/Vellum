@@ -94,19 +94,19 @@
         </div>
       </div>
 
-      <!-- Center: Shoot Switcher (All by default, Model, Table) -->
+      <!-- Center: Collection Style Switcher (Pure E-Com) -->
       <div class="hidden lg:flex items-center bg-stone-100 p-1 rounded-2xl border border-stone-200/90 shadow-inner">
         <button id="btnShootAll" onclick="setShootType('all')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-xs bg-white text-stone-900">
           <span>🌟</span>
-          <span>All (132 Collections)</span>
+          <span>All Sarees (132)</span>
         </button>
         <button id="btnShootModel" onclick="setShootType('model')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
           <span>👗</span>
-          <span>Model Shoot (45 Volumes)</span>
+          <span>Drape Lookbook (45)</span>
         </button>
         <button id="btnShootTable" onclick="setShootType('table')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
-          <span>🪑</span>
-          <span>Table Shoot (87 Volumes)</span>
+          <span>🪡</span>
+          <span>Weave Showcase (87)</span>
         </button>
       </div>
 
@@ -134,30 +134,30 @@
   </header>
 
   <!-- ====================================================================== -->
-  <!-- SCREEN 1: B2B CATALOG SHOWROOM                                         -->
+  <!-- SCREEN 1: E-COM SAREE SHOWROOM                                         -->
   <!-- ====================================================================== -->
-  <div id="screenCatalogShowroom" class="view-screen flex-1 flex flex-col">
+  <div id="screenCatalogShowroom" class="view-screen flex-1 flex flex-col overflow-x-hidden w-full">
     
-    <!-- Mobile E-Com Stories Highlight Strip (Myntra/Taneira Style) -->
+    <!-- Mobile E-Com Stories Highlight Strip -->
     <section id="ecomStoriesStrip" class="bg-white border-b border-amber-200/70 py-2.5 px-3 sm:px-6 lg:px-8">
       <div class="max-w-7xl mx-auto flex items-center gap-3 overflow-x-auto no-scrollbar">
         <button onclick="appQuickStory('all', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-gradient-to-tr from-amber-500 to-rose-600 shadow-xs">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-gradient-to-tr from-amber-500 to-rose-600 shadow-xs">
             <div class="w-full h-full rounded-[14px] bg-amber-50 flex items-center justify-center text-xl">✨</div>
           </div>
           <span class="text-[10px] font-bold text-stone-800">All (132)</span>
         </button>
         <button onclick="appQuickStory('model', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
             <div class="w-full h-full rounded-[14px] bg-rose-50 flex items-center justify-center text-xl">👗</div>
           </div>
-          <span class="text-[10px] font-semibold text-stone-700">Model</span>
+          <span class="text-[10px] font-semibold text-stone-700">Drape</span>
         </button>
         <button onclick="appQuickStory('table', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
-            <div class="w-full h-full rounded-[14px] bg-amber-50 flex items-center justify-center text-xl">🪑</div>
+          <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-amber-50 flex items-center justify-center text-xl">🪡</div>
           </div>
-          <span class="text-[10px] font-semibold text-stone-700">Table</span>
+          <span class="text-[10px] font-semibold text-stone-700">Weave</span>
         </button>
         <button onclick="appQuickStory('fabric:kanjivaram', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
@@ -240,6 +240,43 @@
       </div>
     </section>
 
+    <!-- Festive Banner Slider (Auto-Advancing Royal Saree Showcase) -->
+    <section id="festiveBannerSection" class="px-3 sm:px-6 lg:px-8 pt-3 pb-1">
+      <div class="max-w-7xl mx-auto relative rounded-3xl overflow-hidden shadow-md border border-amber-300/80">
+        <div id="festiveBannerTrack" class="flex transition-transform duration-500 ease-out">
+          <div onclick="appQuickStory('fabric:kanjivaram')" class="w-full shrink-0 cursor-pointer bg-gradient-to-r from-[#5e0f28] via-[#8b1d40] to-[#b45309] p-4 sm:p-6 text-white flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="inline-block text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-amber-400 text-stone-950 px-2.5 py-0.5 rounded-full">Bridal Edit 2026</span>
+              <h2 class="font-serif text-lg sm:text-2xl font-black leading-tight">Royal Kanjivaram &amp; Paithani</h2>
+              <p class="text-[11px] sm:text-xs text-amber-100">Pure zari weaves &amp; heritage borders • Ready to dispatch</p>
+            </div>
+            <span class="shrink-0 px-3.5 py-2 rounded-xl bg-white text-[#8b1d40] font-extrabold text-[11px] sm:text-xs shadow-md">Explore →</span>
+          </div>
+          <div onclick="appQuickStory('color:green')" class="w-full shrink-0 cursor-pointer bg-gradient-to-r from-[#064e3b] via-[#0f766e] to-[#ca8a04] p-4 sm:p-6 text-white flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="inline-block text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-yellow-300 text-stone-950 px-2.5 py-0.5 rounded-full">Festive &amp; Mehendi</span>
+              <h2 class="font-serif text-lg sm:text-2xl font-black leading-tight">Haldi Yellows &amp; Bottle Greens</h2>
+              <p class="text-[11px] sm:text-xs text-emerald-100">Curated celebration shades matched by AI color vision</p>
+            </div>
+            <span class="shrink-0 px-3.5 py-2 rounded-xl bg-white text-emerald-950 font-extrabold text-[11px] sm:text-xs shadow-md">Shop Festive →</span>
+          </div>
+          <div onclick="appQuickStory('under999')" class="w-full shrink-0 cursor-pointer bg-gradient-to-r from-stone-900 via-[#3b0764] to-[#9d174d] p-4 sm:p-6 text-white flex items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="inline-block text-[9px] sm:text-[10px] font-black uppercase tracking-widest bg-rose-400 text-white px-2.5 py-0.5 rounded-full">Fast Movers</span>
+              <h2 class="font-serif text-lg sm:text-2xl font-black leading-tight">Best-Selling Sarees Under ₹999</h2>
+              <p class="text-[11px] sm:text-xs text-purple-100">Direct Surat mill pricing • 0% hidden charges</p>
+            </div>
+            <span class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-400 text-stone-950 font-extrabold text-[11px] sm:text-xs shadow-md">Shop Now →</span>
+          </div>
+        </div>
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+          <button onclick="goFestiveBanner(0)" class="banner-dot w-4 h-1.5 rounded-full bg-white transition-all"></button>
+          <button onclick="goFestiveBanner(1)" class="banner-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all"></button>
+          <button onclick="goFestiveBanner(2)" class="banner-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all"></button>
+        </div>
+      </div>
+    </section>
+
     <!-- Sleek & Space-Efficient Multi-Filter Bar -->
     <section class="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-amber-200/90 py-2 sm:py-3 px-3 sm:px-6 lg:px-8 shadow-xs">
       <div class="max-w-7xl mx-auto space-y-2">
@@ -285,18 +322,46 @@
           </button>
         </div>
 
-        <!-- Horizontal Quick Pill Strip on Mobile (Shoot & Active Tags) -->
+        <!-- Horizontal Quick Pill Strip on Mobile (Style & Color-First Filter Chips) -->
         <div class="flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs">
           <button onclick="setShootType('all')" id="mobilePillAll" class="px-2.5 py-1 rounded-lg font-bold bg-amber-600 text-white shrink-0 shadow-xs text-[11px]">
             🌟 All (132)
           </button>
           <button onclick="setShootType('model')" id="mobilePillModel" class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 text-stone-700 border border-stone-200 shrink-0 text-[11px]">
-            👗 Model (45)
+            👗 Drape (45)
           </button>
           <button onclick="setShootType('table')" id="mobilePillTable" class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 text-stone-700 border border-stone-200 shrink-0 text-[11px]">
-            🪑 Table (87)
+            🪡 Weave (87)
           </button>
           <div id="mobileActiveTagsList" class="flex items-center gap-1 shrink-0"></div>
+        </div>
+
+        <!-- Color-First Quick Filter Chips (All Devices) -->
+        <div id="colorFilterChipsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 text-[11px]">
+          <button type="button" onclick="setColorFilter('all', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-500 bg-amber-50 text-amber-950 font-bold shadow-xs">
+            <span>🎨</span><span>All Colors</span>
+          </button>
+          <button type="button" onclick="setColorFilter('red', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-[#C41E3A] border border-black/15"></span><span>Red &amp; Maroon</span>
+          </button>
+          <button type="button" onclick="setColorFilter('wine', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-[#6B21A8] border border-black/15"></span><span>Wine &amp; Violet</span>
+          </button>
+          <button type="button" onclick="setColorFilter('blue', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-[#1E3A8A] border border-black/15"></span><span>Royal &amp; Navy</span>
+          </button>
+          <button type="button" onclick="setColorFilter('green', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-[#0F4C30] border border-black/15"></span><span>Green &amp; Rama</span>
+          </button>
+          <button type="button" onclick="setColorFilter('pink', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-[#DB2777] border border-black/15"></span><span>Pink &amp; Rani</span>
+          </button>
+          <button type="button" onclick="setColorFilter('yellow', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-[#EAB308] border border-black/15"></span><span>Gold &amp; Haldi</span>
+          </button>
+          <button type="button" onclick="setColorFilter('dark', this)" class="color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold">
+            <span class="w-3 h-3 rounded-full bg-[#1C1C20] border border-black/15"></span><span>Black &amp; Grey</span>
+          </button>
         </div>
 
         <!-- Filter Controls Wrap (Collapsible on Mobile; Permanent 12-Col Grid on Desktop) -->
@@ -317,13 +382,13 @@
             </button>
           </div>
 
-          <!-- Shoot Type Filter (lg:col-span-2) -->
+          <!-- Collection Style Filter (lg:col-span-2) -->
           <div class="relative lg:col-span-2">
-            <label class="block lg:hidden text-[10px] font-bold text-stone-500 uppercase mb-1">Shoot Category</label>
+            <label class="block lg:hidden text-[10px] font-bold text-stone-500 uppercase mb-1">Lookbook Style</label>
             <select id="shootSelectFilter" onchange="setShootType(this.value)" class="w-full bg-stone-50 border border-stone-300 rounded-xl px-2.5 py-2 text-xs font-bold text-stone-800 focus:outline-none focus:border-amber-600">
-              <option value="all">🌟 All Shoots (132)</option>
-              <option value="model">👗 Model Shoot (45)</option>
-              <option value="table">🪑 Table Shoot (87)</option>
+              <option value="all">🌟 All Sarees (132)</option>
+              <option value="model">👗 Drape Lookbook (45)</option>
+              <option value="table">🪡 Weave Showcase (87)</option>
             </select>
           </div>
 
@@ -436,7 +501,21 @@
     </section>
 
     <!-- Catalog Showcase Grid -->
-    <div id="catalogShowroomGridWrapper" class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <div id="catalogShowroomGridWrapper" class="flex-1 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 w-full space-y-6">
+
+      <!-- Recently Viewed Sarees Strip -->
+      <section id="recentlyViewedSection" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-stone-900">🕒 Recently Viewed</h3>
+          <button type="button" onclick="clearRecentlyViewed()" class="text-[11px] font-semibold text-stone-500 hover:text-stone-800">Clear</button>
+        </div>
+        <div id="recentlyViewedStrip" class="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+      </section>
+
+      <!-- Occasion Shopping Carousels (Rendered when no active filter) -->
+      <section id="occasionCarouselsSection" class="space-y-5">
+        <!-- Rendered dynamically by app.js -->
+      </section>
       
       <!-- Empty State -->
       <div id="emptyState" class="hidden text-center py-20">
@@ -444,14 +523,20 @@
           <i data-lucide="search-x" class="w-8 h-8"></i>
         </div>
         <h3 class="font-serif text-xl font-bold text-stone-800">No Matching Sarees Found</h3>
-        <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">Try clearing your search query, selecting multiple fabrics, or switching between Model and Table shoot filters.</p>
+        <p class="text-xs text-stone-500 mt-1 max-w-sm mx-auto">Try clearing your search query, color chip, or fabric filters to explore all saree collections.</p>
         <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-stone-900 text-white rounded-xl text-xs font-bold hover:bg-stone-800 transition-all">
           Reset All Filters
         </button>
       </div>
 
+      <!-- Main Saree Catalog Section Header -->
+      <div class="flex items-center justify-between border-b border-amber-200/70 pb-2">
+        <h3 class="font-serif text-base sm:text-xl font-black text-stone-900">✨ All Saree Collections</h3>
+        <span id="mobileGridCountLabel" class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">132 Sarees</span>
+      </div>
+
       <!-- Catalog Cards Grid (Strict 3:4 Aspect Ratio) -->
-      <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div id="catalogGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
         <!-- Rendered dynamically by app.js -->
       </div>
 
@@ -462,7 +547,7 @@
   <!-- ====================================================================== -->
   <!-- SCREEN 2: PRODUCT DETAIL VIEW (Shopify-Style PDP)                       -->
   <!-- ====================================================================== -->
-   <div id="screenProduct" class="view-screen hidden flex-1 flex flex-col bg-white">
+   <div id="screenProduct" class="view-screen hidden flex-1 flex flex-col bg-white overflow-x-hidden w-full">
     
     <!-- Breadcrumb & Back Navigation -->
     <div class="border-b border-slate-200/80 bg-slate-50/70 py-3.5 px-4 sm:px-6 lg:px-8">
@@ -496,10 +581,10 @@
                 🌟 All Visuals
               </button>
               <button id="pdpBtnShootModel" onclick="setPdpShoot('model')" class="flex-1 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
-                👗 Model Shoot
+                👗 Drape View
               </button>
               <button id="pdpBtnShootTable" onclick="setPdpShoot('table')" class="flex-1 py-1.5 rounded-xl text-xs font-medium text-stone-600 hover:text-stone-900 transition-all">
-                🪑 Table Shoot
+                🪡 Weave View
               </button>
             </div>
 
@@ -1434,6 +1519,16 @@
             <option value="saurashtra">Saurashtra Sarees</option>
             <option value="keya">Keya Fashion</option>
           </select>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+          <div>
+            <span class="font-bold text-stone-900 block">🔔 New Launch Alerts</span>
+            <span class="text-[10px] text-stone-600">Notify when new saree collections arrive</span>
+          </div>
+          <button type="button" id="btnToggleLaunchAlerts" onclick="enableNewLaunchNotifications()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
+            Enable Alerts
+          </button>
         </div>
 
         <button type="button" onclick="saveCustomerRegistration()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#8b1d40] to-[#b02552] hover:opacity-95 text-white font-bold text-sm shadow-lg transition-all">

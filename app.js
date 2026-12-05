@@ -198,6 +198,8 @@ const state = {
   cart: [],
   wishlist: [],
   wishlistOnly: false,
+  selectedColorFilter: 'all',
+  recentlyViewed: [],
   customerProfile: null
 };
 
@@ -345,17 +347,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCart();
   initWishlist();
   initCustomerProfile();
+  initRecentlyViewed();
 
-  // 2. Fetch live database from Google Sheet Master (Staff_Master, Firm_Master, Security_Settings)
+  // 2. Fetch live database from Google Sheet Master (Firm_Master, Security_Settings)
   await syncLiveGoogleSheetDatabase();
 
-  // 3. Re-resolve URL context with freshly synced staff and firms from Google Sheet
+  // 3. Re-resolve URL context with freshly synced firms from Google Sheet
   resolveUrlContext();
 
   // 4. Load catalog data and render
   await loadCatalogData();
   renderCategoryPills();
   applyFiltersAndRender();
+  renderOccasionCarousels();
+  startFestiveBannerAutoSlide();
+  precacheOfflineCatalogImages();
+  checkNewLaunchNotification();
   
   if (document.getElementById('screenCatalogShowroom')) {
     showCatalogShowroom();
@@ -1110,7 +1117,7 @@ function renderActiveFilterTags() {
   const tags = [];
 
   if (state.currentShoot !== 'all') {
-    const shootLabel = state.currentShoot === 'model' ? '👗 Model Shoot (45)' : '🪑 Table Shoot (87)';
+    const shootLabel = state.currentShoot === 'model' ? '👗 Drape Lookbook (45)' : '🪡 Weave Showcase (87)';
     tags.push(`
       <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs">
         ${shootLabel}
@@ -1207,6 +1214,24 @@ function applyFiltersAndRender() {
     });
   }
 
+  // 3B. Color-First Filter
+  if (state.selectedColorFilter && state.selectedColorFilter !== 'all') {
+    const colorMap = {
+      red: ['red', 'crimson', 'ruby', 'sindoori', 'maroon', 'rust', 'terracotta'],
+      wine: ['wine', 'burgundy', 'purple', 'violet', 'lavender', 'mauve', 'plum'],
+      blue: ['blue', 'navy', 'cobalt', 'firozi', 'sky', 'teal', 'turquoise', 'peacock'],
+      green: ['green', 'bottle', 'emerald', 'mehendi', 'olive', 'pista', 'parrot', 'rama'],
+      pink: ['pink', 'rani', 'magenta', 'gajari', 'rose', 'peach', 'coral'],
+      yellow: ['yellow', 'gold', 'mustard', 'haldi', 'lemon', 'orange', 'beige', 'chiku', 'cream'],
+      dark: ['black', 'grey', 'gray', 'charcoal', 'silver', 'chocolate']
+    };
+    const kws = colorMap[state.selectedColorFilter] || [state.selectedColorFilter];
+    list = list.filter(c => (c.designs || []).some(d => {
+      const col = (d.color || '').toLowerCase();
+      return kws.some(k => col.includes(k));
+    }));
+  }
+
   // 4. Search Filter
   if (state.searchQuery) {
     list = list.filter(c => 
@@ -1236,14 +1261,17 @@ function renderCatalogCount() {
   const countEl = document.getElementById('activeCatalogCount');
   if (countEl) countEl.textContent = state.filteredCatalogs.length;
 
+  const mobCountEl = document.getElementById('mobileGridCountLabel');
+  if (mobCountEl) mobCountEl.textContent = `${state.filteredCatalogs.length} Sarees`;
+
   const countLabel = document.getElementById('catalogCountLabel');
   if (countLabel) {
     if (state.currentShoot === 'model') {
-      countLabel.textContent = `Showing ${state.filteredCatalogs.length} Model Shoot Volumes (45 Total)`;
+      countLabel.textContent = `Showing ${state.filteredCatalogs.length} Drape Lookbook Sarees`;
     } else if (state.currentShoot === 'table') {
-      countLabel.textContent = `Showing ${state.filteredCatalogs.length} Table Shoot Volumes (87 Total)`;
+      countLabel.textContent = `Showing ${state.filteredCatalogs.length} Weave Showcase Sarees`;
     } else {
-      countLabel.textContent = `Showing ${state.filteredCatalogs.length} Collections (45 Model • 87 Table)`;
+      countLabel.textContent = `Showing ${state.filteredCatalogs.length} Saree Collections`;
     }
   }
 }
@@ -1306,8 +1334,8 @@ function renderCatalogGrid() {
 
     const isModel = cat.shootType === 'model' || Boolean(cat.has2mb);
     const shootBadgeHtml = isModel
-      ? `<span class="text-[9px] sm:text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider bg-sky-50 text-sky-900 border-2 border-sky-300 shadow-xs flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>👗 Model Shoot</span>`
-      : `<span class="text-[9px] sm:text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider bg-amber-50 text-amber-950 border-2 border-amber-300 shadow-xs flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>🪑 Table Shoot</span>`;
+      ? `<span class="text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-sky-50 text-sky-900 border border-sky-300 shadow-xs flex items-center gap-1">👗 Drape</span>`
+      : `<span class="text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider bg-amber-50 text-amber-950 border border-amber-300 shadow-xs flex items-center gap-1">🪡 Weave</span>`;
 
     return `
       <div class="catalog-card ${catStock === 'temp_out_of_stock' ? 'is-temp-out' : (catStock === 'perm_out_of_stock' ? 'is-perm-out' : '')} bg-white rounded-2xl sm:rounded-3xl border border-amber-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group active:scale-[0.99]">
@@ -1761,6 +1789,7 @@ function renderPdpScreen() {
   if (mobWa) mobWa.textContent = 'Order via WhatsApp';
 
   // Swatches, Gallery, Shoot & Related
+  addRecentlyViewed(cat);
   renderPdpColorSwatches();
   updatePdpGallery();
   updatePdpShootUI();
@@ -3133,9 +3162,36 @@ async function downloadOrderPdf() {
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`${firm.name.replace(/\s+/g, '_')}_Order_${orderId}.pdf`);
+      const fileName = `${firm.name.replace(/\s+/g, '_')}_Order_${orderId}.pdf`;
       recordOrderHistory(`PDF ${orderId}`, totalQty, totalPrice);
-      showCartToast(`✓ Order PDF downloaded successfully!`);
+
+      // Direct Native PDF Share to WhatsApp on Capacitor Android
+      const capPlugins = window.Capacitor && window.Capacitor.Plugins;
+      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && capPlugins && capPlugins.Filesystem && capPlugins.Share) {
+        try {
+          const dataUri = pdf.output('datauristring');
+          const base64Data = dataUri.split(',')[1];
+          const savedFile = await capPlugins.Filesystem.writeFile({
+            path: fileName,
+            data: base64Data,
+            directory: 'CACHE'
+          });
+          await capPlugins.Share.share({
+            title: `${firm.name} Order ${orderId}`,
+            text: `Order ${orderId} • ${totalQty} Sarees • Total ₹${totalPrice.toLocaleString('en-IN')}`,
+            url: savedFile.uri,
+            dialogTitle: 'Send Order PDF to WhatsApp'
+          });
+          showCartToast('✓ Ready to share Order PDF via WhatsApp!');
+        } catch (shareErr) {
+          console.warn('Native share fallback to save:', shareErr);
+          pdf.save(fileName);
+          showCartToast('✓ Order PDF saved!');
+        }
+      } else {
+        pdf.save(fileName);
+        showCartToast('✓ Order PDF downloaded successfully!');
+      }
     } else {
       window.print();
     }
@@ -3403,6 +3459,8 @@ function appQuickStory(filterKey) {
     state.selectedPriceRange = '500-999';
   } else if (filterKey === 'wishlist') {
     state.wishlistOnly = true;
+  } else if (filterKey.startsWith('color:')) {
+    state.selectedColorFilter = filterKey.replace('color:', '');
   } else if (filterKey.startsWith('fabric:')) {
     const kw = filterKey.replace('fabric:', '');
     const matched = [...new Set(state.catalogs.map(c => c.category).filter(cat => cat && cat.toLowerCase().includes(kw)))];
@@ -3411,6 +3469,186 @@ function appQuickStory(filterKey) {
 
   updateShootUI();
   applyFiltersAndRender();
+}
+
+function setColorFilter(colorKey, btnEl) {
+  state.selectedColorFilter = colorKey || 'all';
+  document.querySelectorAll('.color-chip-btn').forEach(b => {
+    b.className = 'color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-stone-200 bg-white text-stone-700 font-semibold';
+  });
+  if (btnEl) {
+    btnEl.className = 'color-chip-btn shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-500 bg-amber-50 text-amber-950 font-bold shadow-xs';
+  }
+  applyFiltersAndRender();
+}
+
+let festiveBannerIdx = 0;
+let festiveBannerTimer = null;
+function goFestiveBanner(idx) {
+  const track = document.getElementById('festiveBannerTrack');
+  if (!track) return;
+  festiveBannerIdx = (idx + 3) % 3;
+  track.style.transform = `translateX(-${festiveBannerIdx * 100}%)`;
+  document.querySelectorAll('.banner-dot').forEach((d, i) => {
+    d.className = i === festiveBannerIdx
+      ? 'banner-dot w-4 h-1.5 rounded-full bg-white transition-all'
+      : 'banner-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all';
+  });
+}
+
+function startFestiveBannerAutoSlide() {
+  if (festiveBannerTimer) clearInterval(festiveBannerTimer);
+  festiveBannerTimer = setInterval(() => goFestiveBanner(festiveBannerIdx + 1), 4500);
+}
+
+function renderOccasionCarousels() {
+  const container = document.getElementById('occasionCarouselsSection');
+  if (!container || !state.catalogs || state.catalogs.length === 0) return;
+
+  const bridal = state.catalogs.filter(c => /kanjivaram|paithani|banarasi/i.test(c.category || '') && getActiveRate(c) >= 799).slice(0, 8);
+  const fastMovers = state.catalogs.filter(c => getActiveRate(c) <= 799).slice(0, 8);
+
+  const buildShelf = (title, badge, items) => {
+    if (!items || items.length === 0) return '';
+    return `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-base sm:text-lg font-bold text-stone-900">${title}</h3>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-200">${badge}</span>
+        </div>
+        <div class="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
+          ${items.map(item => `
+            <div onclick="navigateToProduct('${item.id}')" class="shrink-0 w-36 sm:w-44 bg-white rounded-2xl border border-amber-200/80 overflow-hidden shadow-xs cursor-pointer hover:shadow-md transition-all">
+              <div class="aspect-[3/4] bg-stone-100 relative overflow-hidden">
+                <img src="${getCatalogCoverHero(item).url}" referrerpolicy="no-referrer" alt="${item.name}" class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src='assets/saurashtra-sarees-logo.jpg';">
+                <span class="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">${getColorwayDesigns(item).length} Colors</span>
+              </div>
+              <div class="p-2.5">
+                <p class="text-[9px] font-bold uppercase text-stone-500 truncate">${item.category}</p>
+                <p class="font-serif text-xs font-bold text-stone-900 truncate">${item.name}</p>
+                <p class="font-price text-sm font-black text-[#8b1d40] mt-0.5">₹${getActiveRate(item)}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  };
+
+  container.innerHTML =
+    buildShelf('💍 Wedding &amp; Bridal Edit', 'Royal Silk', bridal) +
+    buildShelf('🔥 Fast-Moving Under ₹799', 'Best Value', fastMovers);
+}
+
+function initRecentlyViewed() {
+  try {
+    const saved = localStorage.getItem('vellum_recently_viewed');
+    state.recentlyViewed = saved ? JSON.parse(saved) : [];
+  } catch (e) {
+    state.recentlyViewed = [];
+  }
+  renderRecentlyViewed();
+}
+
+function addRecentlyViewed(cat) {
+  if (!cat || !cat.id) return;
+  state.recentlyViewed = [cat.id, ...state.recentlyViewed.filter(id => id !== cat.id)].slice(0, 10);
+  try {
+    localStorage.setItem('vellum_recently_viewed', JSON.stringify(state.recentlyViewed));
+  } catch (e) {}
+  renderRecentlyViewed();
+}
+
+function clearRecentlyViewed() {
+  state.recentlyViewed = [];
+  try { localStorage.removeItem('vellum_recently_viewed'); } catch (e) {}
+  renderRecentlyViewed();
+}
+
+function renderRecentlyViewed() {
+  const sec = document.getElementById('recentlyViewedSection');
+  const strip = document.getElementById('recentlyViewedStrip');
+  if (!sec || !strip || !state.catalogs || state.catalogs.length === 0) return;
+
+  const items = state.recentlyViewed.map(id => state.catalogs.find(c => c.id === id)).filter(Boolean);
+  if (items.length === 0) {
+    sec.classList.add('hidden');
+    return;
+  }
+  sec.classList.remove('hidden');
+  strip.innerHTML = items.map(item => `
+    <div onclick="navigateToProduct('${item.id}')" class="shrink-0 w-28 sm:w-32 bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs cursor-pointer">
+      <div class="aspect-[3/4] bg-stone-100">
+        <img src="${getCatalogCoverHero(item).url}" referrerpolicy="no-referrer" alt="${item.name}" class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src='assets/saurashtra-sarees-logo.jpg';">
+      </div>
+      <div class="p-2">
+        <p class="font-serif text-[11px] font-bold text-stone-900 truncate">${item.name}</p>
+        <p class="font-price text-xs font-black text-[#8b1d40]">₹${getActiveRate(item)}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function precacheOfflineCatalogImages() {
+  if (!('caches' in window) || !state.catalogs || state.catalogs.length === 0) return;
+  try {
+    const cache = await caches.open('vellum-saree-images-v1');
+    const urls = state.catalogs.slice(0, 24).map(c => getCatalogCoverHero(c).url).filter(Boolean);
+    for (const u of urls) {
+      const hit = await cache.match(u);
+      if (!hit) {
+        fetch(u, { mode: 'no-cors' }).then(res => cache.put(u, res)).catch(() => {});
+      }
+    }
+  } catch (e) {}
+}
+
+async function enableNewLaunchNotifications() {
+  const capPlugins = window.Capacitor && window.Capacitor.Plugins;
+  if (capPlugins && capPlugins.LocalNotifications) {
+    try {
+      const perm = await capPlugins.LocalNotifications.requestPermissions();
+      if (perm.display === 'granted') {
+        localStorage.setItem('vellum_launch_alerts', 'true');
+        await capPlugins.LocalNotifications.schedule({
+          notifications: [{
+            title: '👑 Saurashtra Sarees Alerts Active',
+            body: 'You will be notified whenever new saree collections launch!',
+            id: 1001,
+            schedule: { at: new Date(Date.now() + 1200) }
+          }]
+        });
+        showCartToast('🔔 New Launch Alerts enabled!');
+        return;
+      }
+    } catch (e) {}
+  }
+  localStorage.setItem('vellum_launch_alerts', 'true');
+  showCartToast('🔔 New Launch Alerts saved!');
+}
+
+async function checkNewLaunchNotification() {
+  if (!state.catalogs || state.catalogs.length === 0) return;
+  const prevCount = parseInt(localStorage.getItem('vellum_last_known_count') || '0', 10);
+  const currCount = state.catalogs.length;
+  localStorage.setItem('vellum_last_known_count', String(currCount));
+
+  if (prevCount > 0 && currCount > prevCount && localStorage.getItem('vellum_launch_alerts') === 'true') {
+    const diff = currCount - prevCount;
+    const capPlugins = window.Capacitor && window.Capacitor.Plugins;
+    if (capPlugins && capPlugins.LocalNotifications) {
+      try {
+        await capPlugins.LocalNotifications.schedule({
+          notifications: [{
+            title: `✨ ${diff} New Saree Collection(s) Arrived!`,
+            body: 'Tap to explore the latest Surat silk & bridal launches.',
+            id: 1002,
+            schedule: { at: new Date(Date.now() + 1000) }
+          }]
+        });
+      } catch (e) {}
+    }
+  }
 }
 
 function openCategoriesSheet() {
