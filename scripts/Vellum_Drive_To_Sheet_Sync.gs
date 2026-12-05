@@ -325,7 +325,7 @@ function parseCatalogFolder(folder, folderName, shootTypeLabel) {
 
   // Determine cover image
   const coverId = zeroCoverId || first101Id;
-  const coverImageUrl = coverId ? 'https://lh3.googleusercontent.com/d/' + coverId : '';
+  const coverImageUrl = coverId ? 'https://lh3.googleusercontent.com/d/' + coverId + '=w280-rw' : '';
 
   // Determine colors count and color names
   const seriesKeys = Object.keys(seriesMap).sort();

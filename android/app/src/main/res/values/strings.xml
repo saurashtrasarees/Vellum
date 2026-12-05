@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Saurashtra Sarees</string>
+    <string name="title_activity_main">Saurashtra Sarees</string>
+    <string name="package_name">com.saurashtrasarees.vellum</string>
+    <string name="custom_url_scheme">com.saurashtrasarees.vellum</string>
+</resources>

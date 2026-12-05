@@ -1,7 +1,7 @@
 // ==============================================================================
 // VELLUM — Super-Admin Control Center Engine
 // Full Staff CRUD, Universal Firm Manager, Clean Stock Control & Google Sheet Sync
-// Architecture & Engineering by BinduGrid Studio [ØG]
+// Architecture & Engineering by Shakti Develops
 // ==============================================================================
 
 const AUTH_PIN = '551799';

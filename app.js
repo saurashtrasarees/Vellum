@@ -1,6 +1,6 @@
 // ==========================================================================
 // VELLUM — Multi-Firm Luxury Saree Showroom Engine
-// Architecture & Engineering by BinduGrid Studio (contact@bindugrid.com)
+// Architecture & Engineering by Shakti Develops
 // ==========================================================================
 
 const CONFIG = {

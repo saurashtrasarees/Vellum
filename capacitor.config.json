@@ -1,0 +1,11 @@
+{
+  "appId": "com.saurashtrasarees.vellum",
+  "appName": "Saurashtra Sarees",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
