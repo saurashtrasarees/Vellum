@@ -17,7 +17,9 @@ const CONFIG = {
   SCRIPT_ID: '1GtHVuvZfc0gDvlKL96seelUHj-gbet-367Go30RrzY8LFjwWfIdV6u42',
   SPREADSHEET_ID: '1YcrvrrgwikEFkST8VEPf-XRjj8vWd0F750kauK1PU1o',
   
-  // Root Google Drive Shoot Folder Names
+  // Root Google Drive Shoot Folder IDs & Names
+  MODEL_SHOOT_FOLDER_ID: '1JregR_hN7mL3fynLcGOq4ZYaTRHAj91e',
+  TABLE_SHOOT_FOLDER_ID: '18E-A0X0aXDtC_NTpYSV72mOREedLATN0',
   MODEL_SHOOT_FOLDER_NAME: 'Model Shoot',
   TABLE_SHOOT_FOLDER_NAME: 'Table Shoot',
   
@@ -58,6 +60,7 @@ function onOpen() {
     .addSeparator()
     .addItem('🎛️ Open Sync Control Center (Interactive Panel)', 'openSyncControlCenter')
     .addItem('📊 Check Active Schedule & Sync Health', 'checkTriggerStatus')
+    .addItem('🗑️ Trash All Video Files in Drive Shoots', 'trashAllVideosInShootFolders')
     .addSeparator()
     .addItem('🛑 Stop All Automatic Syncing (Pause Trigger)', 'removeAllTriggers')
     .addToUi();
@@ -185,12 +188,53 @@ function executeSync(options) {
  * Searches Drive for folders matching target name
  */
 function findShootFolders(folderName) {
+  const folderId = folderName === CONFIG.MODEL_SHOOT_FOLDER_NAME
+    ? CONFIG.MODEL_SHOOT_FOLDER_ID
+    : (folderName === CONFIG.TABLE_SHOOT_FOLDER_NAME ? CONFIG.TABLE_SHOOT_FOLDER_ID : '');
+  if (folderId) {
+    try {
+      return [DriveApp.getFolderById(folderId)];
+    } catch (e) {
+      Logger.log('Folder ID lookup failed, falling back to name search: ' + e);
+    }
+  }
   const folders = [];
   const it = DriveApp.getFoldersByName(folderName);
   while (it.hasNext()) {
     folders.push(it.next());
   }
   return folders;
+}
+
+/**
+ * Recursively moves all video files (.mp4, .mov, .avi, .mkv, .webm, .m4v)
+ * inside the Model Shoot & Table Shoot Drive folders to Trash.
+ */
+function trashAllVideosInShootFolders() {
+  const roots = [].concat(
+    findShootFolders(CONFIG.MODEL_SHOOT_FOLDER_NAME),
+    findShootFolders(CONFIG.TABLE_SHOOT_FOLDER_NAME)
+  );
+  let trashed = 0;
+  function scanFolder(folder) {
+    const files = folder.getFiles();
+    while (files.hasNext()) {
+      const file = files.next();
+      const name = file.getName().toLowerCase();
+      const mime = (file.getMimeType() || '').toLowerCase();
+      if (mime.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm|m4v|3gp)$/.test(name)) {
+        file.setTrashed(true);
+        trashed++;
+      }
+    }
+    const subs = folder.getFolders();
+    while (subs.hasNext()) {
+      scanFolder(subs.next());
+    }
+  }
+  roots.forEach(scanFolder);
+  SpreadsheetApp.getActiveSpreadsheet().toast(`Moved ${trashed} video files to Drive Trash.`, '🗑️ Video Cleanup', 6);
+  return { trashed };
 }
 
 /**
