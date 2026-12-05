@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.saurashtrasarees.vellum.ui.MainTab
@@ -81,7 +82,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 val navItems = listOf(
                                     Triple(MainTab.HOME, "Home", Pair(Icons.Filled.Home, Icons.Outlined.Home)),
-                                    Triple(MainTab.CATEGORIES, "Categories", Pair(Icons.Filled.Category, Icons.Outlined.Category)),
+                                    Triple(MainTab.CATEGORIES, "Explore", Pair(Icons.Filled.Category, Icons.Outlined.Category)),
                                     Triple(MainTab.WISHLIST, "Wishlist", Pair(Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder)),
                                     Triple(MainTab.BAG, "Bag", Pair(Icons.Filled.ShoppingBag, Icons.Outlined.ShoppingBag)),
                                     Triple(MainTab.ACCOUNT, "You", Pair(Icons.Filled.Person, Icons.Outlined.Person))
@@ -128,7 +129,10 @@ class MainActivity : ComponentActivity() {
                                         label = {
                                             Text(
                                                 text = label,
-                                                fontSize = 11.sp,
+                                                fontSize = 10.sp,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis,
                                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                             )
                                         }

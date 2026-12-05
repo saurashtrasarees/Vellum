@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -45,16 +46,20 @@ import com.saurashtrasarees.vellum.ui.VellumViewModel
 import com.saurashtrasarees.vellum.ui.theme.*
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(vm: VellumViewModel) {
     val screenWidth = LocalConfiguration.current.screenWidthDp
     val columns = if (screenWidth >= 600) 3 else 2
+    var showFilterSheet by remember { mutableStateOf(false) }
+    var activeInfoPage by remember { mutableStateOf<InfoPageType?>(null) }
 
     val isFiltered = vm.searchQuery.isNotBlank() ||
         vm.selectedViewType != "all" ||
         vm.selectedFabric != "all" ||
         vm.selectedColor != "all" ||
-        vm.selectedPriceRange != "all"
+        vm.selectedPriceRange != "all" ||
+        vm.sortBy != "newest"
 
     Column(
         modifier = Modifier
@@ -91,7 +96,7 @@ fun HomeScreen(vm: VellumViewModel) {
                                 color = CharcoalText
                             )
                             Text(
-                                text = if (vm.isFirebaseLive) "LIVE FIRESTORE • HYBRID" else "SURAT MILL • ${vm.allCatalogs.size} COLLECTIONS",
+                                text = "✨ HERITAGE SAREES • ${vm.allCatalogs.size} COLLECTIONS",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = RoyalMaroon,
@@ -110,36 +115,58 @@ fun HomeScreen(vm: VellumViewModel) {
 
                 Spacer(Modifier.height(8.dp))
 
-                // Amazon/Flipkart Style Rounded Search Bar
-                OutlinedTextField(
-                    value = vm.searchQuery,
-                    onValueChange = { vm.updateSearch(it) },
-                    placeholder = {
-                        Text(
-                            "Search Kanjivaram, Wine, Banarasi, SKU...",
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = RoyalMaroon) },
-                    trailingIcon = {
-                        if (vm.searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { vm.updateSearch("") }) {
-                                Icon(Icons.Default.Clear, contentDescription = "Clear")
+                // Amazon/Flipkart Style Rounded Search Bar + Filter Button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = vm.searchQuery,
+                        onValueChange = { vm.updateSearch(it) },
+                        placeholder = {
+                            Text(
+                                "Search Kanjivaram, Wine, Banarasi, SKU...",
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = RoyalMaroon) },
+                        trailingIcon = {
+                            if (vm.searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { vm.updateSearch("") }) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                }
                             }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = Color(0xFFFAF8F5),
+                            unfocusedContainerColor = Color(0xFFFAF8F5),
+                            focusedBorderColor = RoyalMaroon,
+                            unfocusedBorderColor = CardBorder
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Surface(
+                        color = if (isFiltered) RoyalMaroon else MaroonSoft,
+                        shape = RoundedCornerShape(14.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (isFiltered) RoyalMaroon else CardBorder),
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clickable { showFilterSheet = true }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Tune,
+                                contentDescription = "Filters & Sort",
+                                tint = if (isFiltered) Color.White else RoyalMaroon
+                            )
                         }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = Color(0xFFFAF8F5),
-                        unfocusedContainerColor = Color(0xFFFAF8F5),
-                        focusedBorderColor = RoyalMaroon,
-                        unfocusedBorderColor = CardBorder
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                    }
+                }
             }
         }
 
@@ -249,6 +276,127 @@ fun HomeScreen(vm: VellumViewModel) {
                     onWhatsApp = { vm.inquireProductWhatsApp(cat, 0) }
                 )
             }
+
+            // 8. Branded Store Footer
+            item(span = { GridItemSpan(columns) }) {
+                StoreFooter(
+                    onOpenPage = { activeInfoPage = it },
+                    onWhatsApp = { vm.openSupportWhatsApp() }
+                )
+            }
+        }
+    }
+
+    if (showFilterSheet) {
+        FilterSortBottomSheet(
+            vm = vm,
+            onDismiss = { showFilterSheet = false }
+        )
+    }
+
+    activeInfoPage?.let { page ->
+        InfoPageDialog(
+            page = page,
+            onDismiss = { activeInfoPage = null },
+            onWhatsApp = { vm.openSupportWhatsApp() }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun FilterSortBottomSheet(vm: VellumViewModel, onDismiss: () -> Unit) {
+    val fabrics = remember(vm.allCatalogs) {
+        listOf("all") + vm.allCatalogs.mapNotNull { it.fabric.takeIf { f -> f.isNotBlank() } }.distinct().take(10)
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = IvoryBg
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("🎨 Filter & Sort Sarees", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = CharcoalText)
+                TextButton(onClick = { vm.resetAllFilters() }) {
+                    Text("Reset All", color = RoyalMaroon, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Text("Sort By", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MutedStone)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "newest" to "✨ Featured",
+                    "price_asc" to "💰 Price: Low → High",
+                    "price_desc" to "👑 Price: High → Low",
+                    "name" to "🔤 Name A–Z"
+                ).forEach { (key, label) ->
+                    FilterChip(
+                        selected = vm.sortBy == key,
+                        onClick = { vm.selectSort(key) },
+                        label = { Text(label, fontSize = 12.sp) }
+                    )
+                }
+            }
+
+            Text("Price Range", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MutedStone)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "all" to "All Prices",
+                    "under799" to "🏷️ Under ₹799",
+                    "800-1299" to "🌸 ₹800 – ₹1,299",
+                    "above1300" to "👑 ₹1,300+"
+                ).forEach { (key, label) ->
+                    FilterChip(
+                        selected = vm.selectedPriceRange == key,
+                        onClick = { vm.selectPriceRange(key) },
+                        label = { Text(label, fontSize = 12.sp) }
+                    )
+                }
+            }
+
+            Text("View Type", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MutedStone)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "all" to "All Views",
+                    "model" to "👗 Drape",
+                    "table" to "🪡 Weave"
+                ).forEach { (key, label) ->
+                    FilterChip(
+                        selected = vm.selectedViewType == key,
+                        onClick = { vm.selectViewType(key) },
+                        label = { Text(label, fontSize = 12.sp) }
+                    )
+                }
+            }
+
+            Text("Fabric", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = MutedStone)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                fabrics.forEach { fab ->
+                    FilterChip(
+                        selected = vm.selectedFabric.equals(fab, ignoreCase = true),
+                        onClick = { vm.selectFabric(fab) },
+                        label = { Text(if (fab == "all") "All Fabrics" else fab, fontSize = 12.sp) }
+                    )
+                }
+            }
+
+            Button(
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = RoyalMaroon)
+            ) {
+                Text("Show ${vm.filteredCatalogs.size} Sarees ✨", fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(14.dp))
         }
     }
 }
@@ -346,7 +494,7 @@ private fun FestiveBannerPager(vm: VellumViewModel) {
                         color = Color.White
                     )
                     Text(
-                        "Direct Surat Mill Pricing • Tap to Explore →",
+                        "✨ Handpicked Weaves & Drapes • Tap to Explore →",
                         fontSize = 11.sp,
                         color = Color(0xFFFDE68A)
                     )

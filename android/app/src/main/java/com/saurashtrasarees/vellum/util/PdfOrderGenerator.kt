@@ -51,7 +51,7 @@ object PdfOrderGenerator {
             textSize = 11f
             isAntiAlias = true
         }
-        canvas.drawText("Surat Direct Mill Order Slip • Pure Rate (0% GST)", 32f, 66f, subPaint)
+        canvas.drawText("Saurashtra Sarees • Official Order Summary", 32f, 66f, subPaint)
 
         val dateStr = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())
         canvas.drawText("Order: $orderId   |   $dateStr", 32f, 84f, subPaint)
@@ -129,7 +129,7 @@ object PdfOrderGenerator {
             isAntiAlias = true
         }
         canvas.drawText("Total Sarees: $grandQty", 48f, y + 32f, bodyPaint)
-        canvas.drawText("Grand Total (0% GST): ₹$grandTotal", 300f, y + 32f, grandPaint)
+        canvas.drawText("Grand Total: ₹$grandTotal", 330f, y + 32f, grandPaint)
 
         // Footer
         val footPaint = Paint().apply {

@@ -296,7 +296,7 @@ class VellumViewModel(application: Application) : AndroidViewModel(application) 
         }.joinToString("\n")
         val custName = customerProfile.name.ifBlank { "Buyer" }
         val custCity = customerProfile.city.ifBlank { "Surat" }
-        val msg = "Hello Saurashtra Sarees,\nOrder $orderId from *$custName* ($custCity):\n\n$lines\n\n*Total:* $totalQty Sarees | ₹$totalAmt (0% GST)"
+        val msg = "Hello Saurashtra Sarees,\nOrder $orderId from *$custName* ($custCity):\n\n$lines\n\n*Total:* $totalQty Sarees | ₹$totalAmt"
         openWhatsApp(msg)
     }
 
@@ -306,6 +306,10 @@ class VellumViewModel(application: Application) : AndroidViewModel(application) 
         val color = d?.color ?: "Classic"
         val msg = "Hello Saurashtra Sarees,\nI want to order:\n*${cat.name}* (SKU: ${cat.code})\nDesign: $code ($color)\nPrice: ₹${cat.retailRate}"
         openWhatsApp(msg)
+    }
+
+    fun openSupportWhatsApp() {
+        openWhatsApp("Hello Saurashtra Sarees, I need help choosing a saree.")
     }
 
     private fun openWhatsApp(text: String) {

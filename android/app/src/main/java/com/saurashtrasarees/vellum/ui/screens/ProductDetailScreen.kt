@@ -68,9 +68,18 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
     }
 
     var zoomImageUrl by remember { mutableStateOf<String?>(null) }
+    var isFitMode by remember { mutableStateOf(true) }
+    var activeInfoPage by remember { mutableStateOf<InfoPageType?>(null) }
     var selectedTab by remember { mutableIntStateOf(0) }
     val isFav = vm.wishlistIds.contains(catalog.id)
     val sku = if (activeDesign != null) "${catalog.code}-${activeDesign.code}" else catalog.code
+    val relatedSarees = remember(catalog.id, vm.allCatalogs) {
+        vm.allCatalogs.filter {
+            it.id != catalog.id && (it.fabric.equals(catalog.fabric, true) || it.category.equals(catalog.category, true))
+        }.ifEmpty {
+            vm.allCatalogs.filter { it.id != catalog.id }
+        }.take(10)
+    }
 
     Scaffold(
         containerColor = IvoryBg,
@@ -110,7 +119,7 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
                     IconButton(onClick = {
                         val shareText = buildString {
                             appendLine("*${catalog.name}*")
-                            appendLine("SKU: $sku | Price: ₹${catalog.retailRate} (0% GST)")
+                            appendLine("SKU: $sku | Price: ₹${catalog.retailRate}")
                             appendLine("Fabric: ${catalog.fabric} | View: ${catalog.viewTypeLabel}")
                             if (activeDesign != null) appendLine("Shade: ${activeDesign.color}")
                             val img = gallery.firstOrNull().orEmpty()
@@ -168,11 +177,11 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Swipeable Image Pager
+            // Swipeable 3:4 Image Pager with Fit / Fill Toggle
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(410.dp)
+                    .aspectRatio(3f / 4f)
                     .background(Color(0xFFF6F2EA))
             ) {
                 HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
@@ -180,7 +189,7 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
                     AsyncImage(
                         model = url,
                         contentDescription = catalog.name,
-                        contentScale = ContentScale.Crop,
+                        contentScale = if (isFitMode) ContentScale.Fit else ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxSize()
                             .clickable { if (url.isNotBlank()) zoomImageUrl = url }
@@ -199,6 +208,24 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+
+                // Fit / Fill toggle pill (bottom-start)
+                Surface(
+                    color = RoyalMaroon.copy(alpha = 0.88f),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(12.dp)
+                        .clickable { isFitMode = !isFitMode }
+                ) {
+                    Text(
+                        text = if (isFitMode) "📐 Fit View" else "🖼️ Fill View",
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     )
                 }
 
@@ -279,7 +306,7 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = "0% GST • Direct Surat Rate",
+                            text = "✨ Handpicked Quality",
                             color = EmeraldGreen,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -375,9 +402,9 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                TrustPill("0% GST Billing")
-                TrustPill("24h Surat Dispatch")
-                TrustPill("Mill Quality Check")
+                TrustPill("✨ Pure Weave")
+                TrustPill("🚚 Fast Dispatch")
+                TrustPill("💖 Quality Checked")
             }
 
             // Tabbed Details: Specs / Styling / Care
@@ -440,8 +467,71 @@ fun ProductDetailScreen(catalog: SareeCatalog, vm: VellumViewModel) {
                     }
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            // Related Sarees Carousel
+            if (relatedSarees.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White)
+                        .padding(vertical = 14.dp)
+                ) {
+                    Text(
+                        text = "✨ You May Also Like",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = CharcoalText,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        itemsIndexed(relatedSarees) { _, rel ->
+                            Card(
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, CardBorder),
+                                colors = CardDefaults.cardColors(containerColor = IvoryBg),
+                                modifier = Modifier
+                                    .width(140.dp)
+                                    .clickable { vm.openProduct(rel) }
+                            ) {
+                                Column {
+                                    AsyncImage(
+                                        model = rel.coverUrl,
+                                        contentDescription = rel.name,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(3f / 4f)
+                                    )
+                                    Column(modifier = Modifier.padding(8.dp)) {
+                                        Text(rel.name, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("${rel.code} • ${rel.fabric}", fontSize = 10.sp, color = MutedStone, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("₹${rel.retailRate}", fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = RoyalMaroon)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            StoreFooter(
+                onOpenPage = { activeInfoPage = it },
+                onWhatsApp = { vm.openSupportWhatsApp() }
+            )
+            Spacer(Modifier.height(16.dp))
         }
+    }
+
+    activeInfoPage?.let { page ->
+        InfoPageDialog(
+            page = page,
+            onDismiss = { activeInfoPage = null },
+            onWhatsApp = { vm.openSupportWhatsApp() }
+        )
     }
 
     // Pinch-to-Zoom Lightbox Modal

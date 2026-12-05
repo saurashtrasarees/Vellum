@@ -252,8 +252,8 @@ fun CartScreen(vm: VellumViewModel, onExplore: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Shopping Bag", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = CharcoalText)
-                    Text("$count pcs • 0% GST Billing", fontSize = 12.sp, color = MutedStone)
+                    Text("🛍️ Shopping Bag", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = CharcoalText)
+                    Text("$count pcs ready for checkout", fontSize = 12.sp, color = MutedStone)
                 }
                 if (vm.cartItems.isNotEmpty()) {
                     TextButton(onClick = { vm.clearBag() }) {
@@ -338,7 +338,7 @@ fun CartScreen(vm: VellumViewModel, onExplore: () -> Unit) {
             Surface(color = Color.White, shadowElevation = 10.dp, border = BorderStroke(1.dp, CardBorder)) {
                 Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Total ($count pcs • 0% GST)", fontSize = 14.sp, color = MutedStone)
+                        Text("Total ($count pcs)", fontSize = 14.sp, color = MutedStone)
                         Text("₹$total", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = CharcoalText)
                     }
                     Spacer(Modifier.height(10.dp))
@@ -375,6 +375,7 @@ fun AccountScreen(vm: VellumViewModel) {
     var phone by remember(vm.customerProfile) { mutableStateOf(vm.customerProfile.phone) }
     var city by remember(vm.customerProfile) { mutableStateOf(vm.customerProfile.city) }
     var address by remember(vm.customerProfile) { mutableStateOf(vm.customerProfile.address) }
+    var activeInfoPage by remember { mutableStateOf<InfoPageType?>(null) }
 
     Column(
         modifier = Modifier
@@ -482,13 +483,171 @@ fun AccountScreen(vm: VellumViewModel) {
             }
         }
 
-        // Shakti Develops Branding Footer
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        // Store Pages: About, Contact, Shipping, Privacy
+        Card(
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.dp, CardBorder),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
         ) {
-            Text("Saurashtra Sarees • Vellum Edition", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = RoyalMaroon)
-            Text("Designed & Built by Shakti Develops • Surat", fontSize = 11.sp, color = MutedStone)
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("ℹ️ Store Information & Support", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = CharcoalText)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { activeInfoPage = InfoPageType.ABOUT }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
+                        Text("👑 About Us", fontSize = 12.sp, maxLines = 1)
+                    }
+                    OutlinedButton(onClick = { activeInfoPage = InfoPageType.CONTACT }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
+                        Text("📞 Contact Us", fontSize = 12.sp, maxLines = 1)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { activeInfoPage = InfoPageType.SHIPPING }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
+                        Text("🚚 Shipping", fontSize = 12.sp, maxLines = 1)
+                    }
+                    OutlinedButton(onClick = { activeInfoPage = InfoPageType.PRIVACY }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp)) {
+                        Text("🔒 Privacy", fontSize = 12.sp, maxLines = 1)
+                    }
+                }
+            }
+        }
+
+        // Shakti Develops Branding Footer
+        StoreFooter(
+            onOpenPage = { activeInfoPage = it },
+            onWhatsApp = { vm.openSupportWhatsApp() }
+        )
+    }
+
+    activeInfoPage?.let { page ->
+        InfoPageDialog(
+            page = page,
+            onDismiss = { activeInfoPage = null },
+            onWhatsApp = { vm.openSupportWhatsApp() }
+        )
+    }
+}
+
+enum class InfoPageType(val title: String, val emoji: String) {
+    ABOUT("About Saurashtra Sarees", "👑"),
+    CONTACT("Contact & Support", "📞"),
+    SHIPPING("Shipping & Returns", "🚚"),
+    PRIVACY("Privacy & Terms", "🔒")
+}
+
+@Composable
+fun StoreFooter(
+    onOpenPage: (InfoPageType) -> Unit,
+    onWhatsApp: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = Color.Transparent,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp, bottom = 6.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(Color(0xFF5E0F28), Color(0xFF8B1D40), Color(0xFF6B1432))
+                )
+            )
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text("👑 SAURASHTRA SAREES", color = AntiqueGold, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, letterSpacing = 1.sp)
+            Text(
+                "✨ Handpicked Silk, Organza, Georgette & Heritage Sarees",
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 11.sp
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FooterLinkPill("About") { onOpenPage(InfoPageType.ABOUT) }
+                FooterLinkPill("Contact") { onOpenPage(InfoPageType.CONTACT) }
+                FooterLinkPill("Shipping") { onOpenPage(InfoPageType.SHIPPING) }
+                FooterLinkPill("Privacy") { onOpenPage(InfoPageType.PRIVACY) }
+            }
+            OutlinedButton(
+                onClick = onWhatsApp,
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, AntiqueGold)
+            ) {
+                Text("💬 Chat on WhatsApp", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("Designed & Built by Shakti Develops", color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp)
         }
     }
+}
+
+@Composable
+private fun FooterLinkPill(label: String, onClick: () -> Unit) {
+    Surface(
+        color = Color.White.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(50),
+        modifier = Modifier.clickable { onClick() }
+    ) {
+        Text(
+            text = label,
+            color = Color.White,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+        )
+    }
+}
+
+@Composable
+fun InfoPageDialog(
+    page: InfoPageType,
+    onDismiss: () -> Unit,
+    onWhatsApp: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = IvoryBg,
+        title = {
+            Text("${page.emoji} ${page.title}", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoyalMaroon)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when (page) {
+                    InfoPageType.ABOUT -> {
+                        Text("Saurashtra Sarees brings curated traditional and contemporary Indian sarees directly to your wardrobe — from festive Kanjivaram and Banarasi silks to lightweight daily drapes.", fontSize = 13.sp, color = CharcoalText)
+                        Text("Every saree is quality-checked for weave richness, color fastness, and finish before dispatch.", fontSize = 13.sp, color = MutedStone)
+                    }
+                    InfoPageType.CONTACT -> {
+                        Text("📍 Store: A-1001, Rajhans Fabrizo, Magob, Surat, Gujarat", fontSize = 13.sp, color = CharcoalText)
+                        Text("📞 Phone / WhatsApp: +91 98794 71039", fontSize = 13.sp, color = CharcoalText)
+                        Text("🕒 Support Hours: Mon–Sat, 10:00 AM – 7:30 PM IST", fontSize = 13.sp, color = MutedStone)
+                    }
+                    InfoPageType.SHIPPING -> {
+                        Text("🚚 Fast Dispatch: Orders are packed and dispatched within 24–48 business hours.", fontSize = 13.sp, color = CharcoalText)
+                        Text("📦 Pan-India Delivery: 3–6 working days with tracking shared on WhatsApp.", fontSize = 13.sp, color = CharcoalText)
+                        Text("🔄 Easy Exchange: 7-day exchange for damaged or incorrect items with unboxing video.", fontSize = 13.sp, color = MutedStone)
+                    }
+                    InfoPageType.PRIVACY -> {
+                        Text("🔒 Your name, phone number, and delivery address are saved locally on your device and used only to process your saree orders and PDF quotes.", fontSize = 13.sp, color = CharcoalText)
+                        Text("We never sell or share your personal details with third-party marketers.", fontSize = 13.sp, color = MutedStone)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (page == InfoPageType.CONTACT) {
+                Button(onClick = onWhatsApp, colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen)) {
+                    Text("💬 WhatsApp Us")
+                }
+            } else {
+                Button(onClick = onDismiss, colors = ButtonDefaults.buttonColors(containerColor = RoyalMaroon)) {
+                    Text("Close")
+                }
+            }
+        },
+        dismissButton = {
+            if (page == InfoPageType.CONTACT) {
+                TextButton(onClick = onDismiss) { Text("Close", color = MutedStone) }
+            }
+        }
+    )
 }
