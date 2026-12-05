@@ -30,6 +30,23 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().evaluateJavascript(
+                "(function(){ return window.handleAndroidBack ? window.handleAndroidBack() : false; })()",
+                value -> {
+                    if (!"true".equals(value)) {
+                        runOnUiThread(() -> MainActivity.super.onBackPressed());
+                    }
+                }
+            );
+        } else {
+            super.onBackPressed();
+        }
+    }
+
     private boolean isExternalAppUrl(String url) {
         if (url == null) return false;
         String lower = url.toLowerCase();

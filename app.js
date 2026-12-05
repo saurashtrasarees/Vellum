@@ -195,7 +195,10 @@ const state = {
   activePdpImageIndex: 0,
   activePdpShoot: 'all',
   activePdpTab: 'specs',
-  cart: []
+  cart: [],
+  wishlist: [],
+  wishlistOnly: false,
+  customerProfile: null
 };
 
 // --------------------------------------------------------------------------
@@ -340,6 +343,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 1. Initial immediate resolution with baseline profiles
   resolveUrlContext();
   initCart();
+  initWishlist();
+  initCustomerProfile();
 
   // 2. Fetch live database from Google Sheet Master (Staff_Master, Firm_Master, Security_Settings)
   await syncLiveGoogleSheetDatabase();
@@ -1166,6 +1171,11 @@ function renderActiveFilterTags() {
 function applyFiltersAndRender() {
   let list = [...state.catalogs];
 
+  // 0. Wishlist Filter
+  if (state.wishlistOnly) {
+    list = list.filter(c => state.wishlist.includes(c.id));
+  }
+
   // 1. Shoot Filter (Distinct Model Shoot vs Table Shoot)
   if (state.currentShoot === 'model') {
     list = list.filter(c => c.shootType === 'model' || Boolean(c.has2mb));
@@ -1313,10 +1323,15 @@ function renderCatalogGrid() {
             onerror="this.onerror=null; this.src='assets/saurashtra-sarees-logo.jpg';"
           >
 
-          <!-- Top Status & Shoot Badges -->
+          <!-- Top Status & Shoot Badges + Wishlist Heart -->
           <div class="absolute top-2 sm:top-3 left-2 sm:left-3 right-2 sm:right-3 flex items-center justify-between pointer-events-none">
-            ${shootBadgeHtml}
-            ${stockBadgeHtml}
+            <div class="flex items-center gap-1">${shootBadgeHtml}</div>
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+              ${stockBadgeHtml}
+              <button type="button" onclick="event.stopPropagation(); toggleWishlist('${cat.id}')" aria-label="Wishlist" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white shadow-md border border-amber-200/80 flex items-center justify-center transition-transform active:scale-90">
+                <span class="text-xs sm:text-sm">${state.wishlist.includes(cat.id) ? '❤️' : '🤍'}</span>
+              </button>
+            </div>
           </div>
 
 
@@ -1563,6 +1578,8 @@ function showCatalogShowroom() {
     screenShowroom.classList.remove('hidden');
     screenShowroom.style.setProperty('display', 'flex', 'important');
   }
+  const bottomNav = document.getElementById('appBottomNav');
+  if (bottomNav) bottomNav.classList.remove('hidden');
   applyFiltersAndRender();
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   if (window.lucide) lucide.createIcons();
@@ -1747,8 +1764,13 @@ function renderPdpScreen() {
   renderPdpColorSwatches();
   updatePdpGallery();
   updatePdpShootUI();
+  updatePdpWishlistUI();
   switchPdpTab(state.activePdpTab);
   renderRelatedCatalogs();
+
+  // Hide mobile bottom nav bar on PDP so sticky Order bar stays clean
+  const bottomNav = document.getElementById('appBottomNav');
+  if (bottomNav) bottomNav.classList.add('hidden');
 
   if (window.lucide) lucide.createIcons();
 }
@@ -2742,6 +2764,12 @@ function updateCartBadges() {
   const mobileBadge = document.getElementById('mobileCartCountBadge');
   if (mobileBadge) mobileBadge.textContent = count;
 
+  const navBadge = document.getElementById('navCartBadge');
+  if (navBadge) {
+    navBadge.textContent = count;
+    navBadge.classList.toggle('hidden', count === 0);
+  }
+
   const modalBadge = document.getElementById('cartCountBadgeModal');
   if (modalBadge) modalBadge.textContent = `${count} Items`;
 }
@@ -2840,6 +2868,17 @@ function toggleCartModal(forceOpen = null) {
   const shouldOpen = forceOpen !== null ? forceOpen : isHidden;
 
   if (shouldOpen) {
+    // Auto-fill customer registration profile if available
+    if (state.customerProfile) {
+      const bName = document.getElementById('cartBuyerName');
+      const bCity = document.getElementById('cartBuyerCity');
+      if (bName && !bName.value.trim()) {
+        bName.value = state.customerProfile.firm ? `${state.customerProfile.name} (${state.customerProfile.firm})` : state.customerProfile.name;
+      }
+      if (bCity && !bCity.value.trim() && state.customerProfile.city) {
+        bCity.value = state.customerProfile.city;
+      }
+    }
     renderCartUI();
     modal.classList.remove('hidden');
   } else {
@@ -2992,6 +3031,7 @@ function sendOrderWhatsApp() {
     `Please confirm ready lot availability and dispatch schedule.`
   );
 
+  recordOrderHistory('WhatsApp Order', totalQty, totalPrice);
   window.open(`https://api.whatsapp.com/send?phone=${user.whatsapp}&text=${msg}`, '_blank');
 }
 
@@ -3094,6 +3134,7 @@ async function downloadOrderPdf() {
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`${firm.name.replace(/\s+/g, '_')}_Order_${orderId}.pdf`);
+      recordOrderHistory(`PDF ${orderId}`, totalQty, totalPrice);
       showCartToast(`✓ Order PDF downloaded successfully!`);
     } else {
       window.print();
@@ -3105,4 +3146,320 @@ async function downloadOrderPdf() {
     if (btn) btn.innerHTML = originalHtml;
   }
 }
+
+// ==========================================================================
+// 13. NATIVE APP NAVIGATION, WISHLIST, REGISTRATION & ORDER HISTORY
+// ==========================================================================
+function initWishlist() {
+  try {
+    const saved = localStorage.getItem('vellum_wishlist');
+    state.wishlist = saved ? JSON.parse(saved) : [];
+  } catch (e) {
+    state.wishlist = [];
+  }
+  updateWishlistBadges();
+}
+
+function saveWishlist() {
+  try {
+    localStorage.setItem('vellum_wishlist', JSON.stringify(state.wishlist));
+  } catch (e) {}
+  updateWishlistBadges();
+}
+
+function updateWishlistBadges() {
+  const count = state.wishlist.length;
+  ['headerWishlistBadge', 'navWishlistBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = count;
+      el.classList.toggle('hidden', count === 0);
+    }
+  });
+}
+
+function toggleWishlist(catId) {
+  const idx = state.wishlist.indexOf(catId);
+  if (idx >= 0) {
+    state.wishlist.splice(idx, 1);
+    showCartToast('Removed from Wishlist');
+  } else {
+    state.wishlist.push(catId);
+    showCartToast('❤️ Saved to Wishlist!');
+  }
+  saveWishlist();
+  applyFiltersAndRender();
+  updatePdpWishlistUI();
+}
+
+function togglePdpWishlist() {
+  if (state.activePdpCatalog) {
+    toggleWishlist(state.activePdpCatalog.id);
+  }
+}
+
+function updatePdpWishlistUI() {
+  const btn = document.getElementById('pdpWishlistBtn');
+  if (!btn || !state.activePdpCatalog) return;
+  const saved = state.wishlist.includes(state.activePdpCatalog.id);
+  btn.innerHTML = saved ? '<span class="text-sm">❤️</span>' : '<span class="text-sm">🤍</span>';
+}
+
+function initCustomerProfile() {
+  try {
+    const saved = localStorage.getItem('vellum_customer_profile');
+    if (saved) state.customerProfile = JSON.parse(saved);
+  } catch (e) {
+    state.customerProfile = null;
+  }
+  updateCustomerProfileUI();
+}
+
+function updateCustomerProfileUI() {
+  const p = state.customerProfile;
+  const hdrLabel = document.getElementById('headerAccountLabel');
+  const navLabel = document.getElementById('navAccountLabel');
+  const avatar = document.getElementById('accountAvatarInitials');
+
+  if (p && p.name) {
+    const first = p.name.trim().split(' ')[0];
+    if (hdrLabel) hdrLabel.textContent = first;
+    if (navLabel) navLabel.textContent = first;
+    if (avatar) avatar.textContent = p.name.trim().slice(0, 2).toUpperCase();
+  } else {
+    if (hdrLabel) hdrLabel.textContent = 'Register';
+    if (navLabel) navLabel.textContent = 'Account';
+    if (avatar) avatar.textContent = '👤';
+  }
+}
+
+function openAccountModal(defaultTab = 'profile') {
+  const modal = document.getElementById('accountModal');
+  if (!modal) return;
+  if (state.customerProfile) {
+    const p = state.customerProfile;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+    setVal('custRegName', p.name);
+    setVal('custRegPhone', p.phone);
+    setVal('custRegCity', p.city);
+    setVal('custRegFirm', p.firm);
+    setVal('custRegAddress', p.address);
+  }
+  const fSel = document.getElementById('custFirmSelect');
+  if (fSel) fSel.value = state.activeFirm || 'saurashtra';
+
+  renderOrderHistory();
+  switchAccountTab(defaultTab);
+  modal.classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeAccountModal() {
+  const modal = document.getElementById('accountModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function switchAccountTab(tab) {
+  const pDiv = document.getElementById('accTabProfile');
+  const oDiv = document.getElementById('accTabOrders');
+  const pBtn = document.getElementById('accTabProfileBtn');
+  const oBtn = document.getElementById('accTabOrdersBtn');
+  if (tab === 'orders') {
+    if (pDiv) pDiv.classList.add('hidden');
+    if (oDiv) oDiv.classList.remove('hidden');
+    if (pBtn) pBtn.className = 'flex-1 py-2.5 border-b-2 border-transparent text-stone-600';
+    if (oBtn) oBtn.className = 'flex-1 py-2.5 border-b-2 border-[#8b1d40] text-[#8b1d40] bg-white';
+  } else {
+    if (oDiv) oDiv.classList.add('hidden');
+    if (pDiv) pDiv.classList.remove('hidden');
+    if (oBtn) oBtn.className = 'flex-1 py-2.5 border-b-2 border-transparent text-stone-600';
+    if (pBtn) pBtn.className = 'flex-1 py-2.5 border-b-2 border-[#8b1d40] text-[#8b1d40] bg-white';
+  }
+}
+
+function saveCustomerRegistration() {
+  const name = (document.getElementById('custRegName')?.value || '').trim();
+  const phone = (document.getElementById('custRegPhone')?.value || '').trim();
+  const city = (document.getElementById('custRegCity')?.value || '').trim();
+  const firm = (document.getElementById('custRegFirm')?.value || '').trim();
+  const address = (document.getElementById('custRegAddress')?.value || '').trim();
+
+  if (!name || !phone) {
+    alert('Please enter your Full Name and Mobile Number.');
+    return;
+  }
+  state.customerProfile = { name, phone, city, firm, address, updatedAt: new Date().toISOString() };
+  try {
+    localStorage.setItem('vellum_customer_profile', JSON.stringify(state.customerProfile));
+  } catch (e) {}
+  updateCustomerProfileUI();
+  closeAccountModal();
+  showCartToast(`✓ Welcome ${name.split(' ')[0]}! Profile saved.`);
+}
+
+function switchAppFirmTheme(firmId) {
+  state.activeFirm = firmId === 'keya' ? 'keya' : 'saurashtra';
+  applyFirmTheme();
+  applyFiltersAndRender();
+  if (state.activePdpCatalog) renderPdpScreen();
+}
+
+function recordOrderHistory(channel, totalQty, totalPrice) {
+  try {
+    const saved = localStorage.getItem('vellum_order_history');
+    const history = saved ? JSON.parse(saved) : [];
+    history.unshift({
+      id: `ORD-${Date.now().toString().slice(-5)}`,
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      channel,
+      totalQty,
+      totalPrice,
+      items: state.cart.slice(0, 3).map(i => i.catalogName).join(', ')
+    });
+    localStorage.setItem('vellum_order_history', JSON.stringify(history.slice(0, 20)));
+  } catch (e) {}
+}
+
+function renderOrderHistory() {
+  const container = document.getElementById('custOrderHistoryList');
+  if (!container) return;
+  let history = [];
+  try {
+    const saved = localStorage.getItem('vellum_order_history');
+    history = saved ? JSON.parse(saved) : [];
+  } catch (e) {}
+
+  if (history.length === 0) {
+    container.innerHTML = `<div class="text-center py-8 text-stone-400">No orders placed yet. Add sarees to your Bag to generate an Order PDF or WhatsApp inquiry.</div>`;
+    return;
+  }
+
+  container.innerHTML = history.map(o => `
+    <div class="p-3 rounded-2xl bg-white border border-amber-200 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-mono font-black text-stone-900">${o.id}</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-bold">${o.channel}</span>
+        </div>
+        <p class="text-[11px] text-stone-600 truncate mt-0.5">${o.items}</p>
+        <p class="text-[10px] text-stone-400">${o.date} • ${o.totalQty} Sarees</p>
+      </div>
+      <span class="font-price font-black text-sm text-[#8b1d40] shrink-0">₹${Number(o.totalPrice).toLocaleString('en-IN')}</span>
+    </div>
+  `).join('');
+}
+
+function appNavGo(tab) {
+  const setActiveNav = (activeId) => {
+    ['shop', 'categories', 'wishlist'].forEach(t => {
+      const btn = document.getElementById(`navBtn-${t}`);
+      if (!btn) return;
+      if (t === activeId) {
+        btn.className = 'relative flex flex-col items-center justify-center py-1 rounded-xl text-[#8b1d40] font-bold transition-all';
+      } else {
+        btn.className = 'relative flex flex-col items-center justify-center py-1 rounded-xl text-stone-500 font-medium transition-all';
+      }
+    });
+  };
+
+  if (tab === 'categories') {
+    openCategoriesSheet();
+    setActiveNav('categories');
+    return;
+  }
+
+  if (tab === 'wishlist') {
+    state.wishlistOnly = true;
+    navigateToHome();
+    applyFiltersAndRender();
+    setActiveNav('wishlist');
+    showCartToast(`❤️ Showing ${state.wishlist.length} saved sarees`);
+    return;
+  }
+
+  // Default: 'shop'
+  state.wishlistOnly = false;
+  state.selectedCategories = [];
+  state.selectedCategory = 'all';
+  state.selectedPriceRange = 'all';
+  state.currentShoot = 'all';
+  navigateToHome();
+  updateShootUI();
+  applyFiltersAndRender();
+  setActiveNav('shop');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function appQuickStory(filterKey) {
+  state.wishlistOnly = false;
+  state.selectedCategories = [];
+  state.selectedCategory = 'all';
+  state.selectedPriceRange = 'all';
+  state.currentShoot = 'all';
+
+  if (filterKey === 'model' || filterKey === 'table') {
+    state.currentShoot = filterKey;
+  } else if (filterKey === 'under999') {
+    state.selectedPriceRange = '500-999';
+  } else if (filterKey === 'wishlist') {
+    state.wishlistOnly = true;
+  } else if (filterKey.startsWith('fabric:')) {
+    const kw = filterKey.replace('fabric:', '');
+    const matched = [...new Set(state.catalogs.map(c => c.category).filter(cat => cat && cat.toLowerCase().includes(kw)))];
+    if (matched.length > 0) state.selectedCategories = matched;
+  }
+
+  updateShootUI();
+  applyFiltersAndRender();
+}
+
+function openCategoriesSheet() {
+  const modal = document.getElementById('categoriesSheetModal');
+  const body = document.getElementById('categoriesSheetBody');
+  if (!modal || !body) return;
+
+  const counts = {};
+  state.catalogs.forEach(c => {
+    if (c.category) counts[c.category] = (counts[c.category] || 0) + 1;
+  });
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+  body.innerHTML = sorted.map(([cat, cnt]) => `
+    <button type="button" onclick="selectCategoryFromSheet('${cat.replace(/'/g, "\\'")}')" class="p-3 rounded-2xl bg-amber-50/70 hover:bg-amber-100 border border-amber-200 text-left flex items-center justify-between transition-all">
+      <span class="font-bold text-stone-900 truncate">${cat}</span>
+      <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white text-amber-900 border border-amber-200 shrink-0">${cnt}</span>
+    </button>
+  `).join('');
+
+  modal.classList.remove('hidden');
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeCategoriesSheet() {
+  const modal = document.getElementById('categoriesSheetModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function selectCategoryFromSheet(catName) {
+  closeCategoriesSheet();
+  state.wishlistOnly = false;
+  state.selectedCategories = [catName];
+  navigateToHome();
+  applyFiltersAndRender();
+}
+
+window.handleAndroidBack = function() {
+  const lb = document.getElementById('pdpLightboxModal');
+  if (lb && !lb.classList.contains('hidden')) { closePdpLightbox(); return true; }
+  const acc = document.getElementById('accountModal');
+  if (acc && !acc.classList.contains('hidden')) { closeAccountModal(); return true; }
+  const catSheet = document.getElementById('categoriesSheetModal');
+  if (catSheet && !catSheet.classList.contains('hidden')) { closeCategoriesSheet(); return true; }
+  const cart = document.getElementById('orderCartModal');
+  if (cart && !cart.classList.contains('hidden')) { toggleCartModal(false); return true; }
+  const pdp = document.getElementById('screenProduct');
+  if (pdp && !pdp.classList.contains('hidden')) { navigateToHome(); return true; }
+  if (state.wishlistOnly) { appNavGo('shop'); return true; }
+  return false;
+};
 

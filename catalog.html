@@ -55,10 +55,10 @@
     }
   </script>
 </head>
-<body id="appBody" class="theme-saurashtra min-h-screen flex flex-col font-sans bg-[#fdfbf7] text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-950">
+<body id="appBody" class="theme-saurashtra min-h-screen flex flex-col font-sans bg-[#fdfbf7] text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-950 pb-20 lg:pb-0">
 
-  <!-- Top Announcement & Staff Attribution Bar -->
-  <div id="topAnnouncementBar" class="bg-gradient-to-r from-stone-950 via-[#5e0f28] to-stone-950 text-white text-xs font-medium py-2.5 px-4 transition-colors duration-300 border-b border-amber-400/30">
+  <!-- Top Announcement Bar (Desktop Only — Mobile uses native App Bar) -->
+  <div id="topAnnouncementBar" class="hidden sm:block bg-gradient-to-r from-stone-950 via-[#5e0f28] to-stone-950 text-white text-xs font-medium py-2 px-4 transition-colors duration-300 border-b border-amber-400/30">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -83,14 +83,14 @@
 
   <!-- Main Navigation Bar -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-xs border-b border-amber-200/80 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
       
       <!-- Brand Logo & Firm Selector -->
-      <div class="flex items-center gap-2.5 sm:gap-3.5 cursor-pointer shrink-0" onclick="navigateToHome()">
-        <img id="firmLogoImg" src="assets/saurashtra-sarees-logo.jpg" alt="Firm Logo" class="h-10 sm:h-12 w-auto object-contain max-w-[110px] sm:max-w-[180px] transition-transform hover:scale-102">
+      <div class="flex items-center gap-2 sm:gap-3.5 cursor-pointer shrink-0" onclick="navigateToHome()">
+        <img id="firmLogoImg" src="assets/saurashtra-sarees-logo.jpg" alt="Firm Logo" class="h-9 sm:h-12 w-auto object-contain max-w-[100px] sm:max-w-[180px] transition-transform hover:scale-102">
         <div class="flex flex-col border-l border-amber-300/80 pl-2 sm:pl-3">
           <h1 id="headerFirmName" class="font-serif text-sm sm:text-lg font-extrabold tracking-tight text-stone-900 leading-tight">Saurashtra Sarees</h1>
-          <p id="headerFirmTagline" class="text-[9px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest text-amber-800 font-bold -mt-0.5">Wholesale Showroom</p>
+          <p id="headerFirmTagline" class="text-[9px] sm:text-[10px] uppercase tracking-wider sm:tracking-widest text-amber-800 font-bold -mt-0.5">Silk &amp; Bridal App</p>
         </div>
       </div>
 
@@ -110,16 +110,24 @@
         </button>
       </div>
 
-      <!-- Right: Order Selection Cart Button -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Order Selection Cart Button -->
-        <button id="headerCartBtn" onclick="toggleCartModal()" class="relative flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-amber-500/20 shrink-0">
+      <!-- Right: Wishlist, Customer Account & Order Bag -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button id="headerWishlistBtn" onclick="appNavGo('wishlist')" class="relative flex items-center justify-center w-9 h-9 sm:w-auto sm:px-3 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all shrink-0" title="Saved Wishlist">
+          <i data-lucide="heart" class="w-4 h-4"></i>
+          <span class="hidden md:inline ml-1.5">Wishlist</span>
+          <span id="headerWishlistBadge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white font-black text-[9px] min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-xs">0</span>
+        </button>
+
+        <button id="headerAccountBtn" onclick="openAccountModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-bold transition-all shrink-0" title="My Profile & Orders">
+          <i data-lucide="user" class="w-4 h-4 text-amber-800"></i>
+          <span id="headerAccountLabel" class="hidden sm:inline max-w-[90px] truncate">Register</span>
+        </button>
+
+        <button id="headerCartBtn" onclick="toggleCartModal()" class="relative flex items-center gap-1.5 px-3 sm:px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-amber-500/20 shrink-0">
           <span class="text-sm">🛍️</span>
-          <span class="hidden sm:inline">Order Cart</span>
+          <span class="hidden sm:inline">Bag</span>
           <span id="headerCartCountBadge" class="bg-white text-amber-950 font-black text-[10px] w-5 h-5 rounded-full flex items-center justify-center shadow-xs">0</span>
         </button>
-      </div>
-
       </div>
 
     </div>
@@ -130,8 +138,68 @@
   <!-- ====================================================================== -->
   <div id="screenCatalogShowroom" class="view-screen flex-1 flex flex-col">
     
-    <!-- Imperial Haute Couture Ethnic Wear Header (Ultra Compact on Mobile) -->
-    <section class="cloud-hero-wrap py-3 sm:py-6 lg:py-8 px-4 sm:px-6 lg:px-8 border-b border-amber-300/60 shadow-xs">
+    <!-- Mobile E-Com Stories Highlight Strip (Myntra/Taneira Style) -->
+    <section id="ecomStoriesStrip" class="bg-white border-b border-amber-200/70 py-2.5 px-3 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex items-center gap-3 overflow-x-auto no-scrollbar">
+        <button onclick="appQuickStory('all', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-gradient-to-tr from-amber-500 to-rose-600 shadow-xs">
+            <div class="w-full h-full rounded-[14px] bg-amber-50 flex items-center justify-center text-xl">✨</div>
+          </div>
+          <span class="text-[10px] font-bold text-stone-800">All (132)</span>
+        </button>
+        <button onclick="appQuickStory('model', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-rose-50 flex items-center justify-center text-xl">👗</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Model</span>
+        </button>
+        <button onclick="appQuickStory('table', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-amber-50 flex items-center justify-center text-xl">🪑</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Table</span>
+        </button>
+        <button onclick="appQuickStory('fabric:kanjivaram', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-purple-50 flex items-center justify-center text-xl">🪷</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Kanjivaram</span>
+        </button>
+        <button onclick="appQuickStory('fabric:banarasi', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-amber-100/70 flex items-center justify-center text-xl">👑</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Banarasi</span>
+        </button>
+        <button onclick="appQuickStory('fabric:paithani', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-teal-50 flex items-center justify-center text-xl">🦚</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Paithani</span>
+        </button>
+        <button onclick="appQuickStory('fabric:cotton', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-emerald-50 flex items-center justify-center text-xl">🌿</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Cotton Silk</span>
+        </button>
+        <button onclick="appQuickStory('under999', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-amber-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-sky-50 flex items-center justify-center text-xl">🏷️</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Under ₹999</span>
+        </button>
+        <button onclick="appQuickStory('wishlist', this)" class="story-chip shrink-0 flex flex-col items-center gap-1 group">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-0.5 bg-stone-200 group-hover:bg-rose-400 transition-colors">
+            <div class="w-full h-full rounded-[14px] bg-rose-50 flex items-center justify-center text-xl">❤️</div>
+          </div>
+          <span class="text-[10px] font-semibold text-stone-700">Wishlist</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Imperial Haute Couture Ethnic Wear Header (Compact Banner on Desktop, Hidden on Small Phones for Fast E-Com Flow) -->
+    <section class="hidden sm:block cloud-hero-wrap py-5 lg:py-6 px-4 sm:px-6 lg:px-8 border-b border-amber-300/60 shadow-xs">
       
       <!-- Floating Colorful Atmospheric Cloud Orbs -->
       <div class="cloud-orb cloud-orb-peach"></div>
@@ -467,11 +535,16 @@
               View 1 of 5
             </div>
 
-            <!-- Tap-to-Zoom Pill -->
-            <button type="button" onclick="openPdpLightbox()" class="absolute top-3.5 right-3.5 bg-white/90 hover:bg-white backdrop-blur-md px-2.5 py-1 rounded-xl text-[11px] font-bold text-stone-900 shadow-md border border-amber-200/80 flex items-center gap-1 transition-all">
-              <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-700"></i>
-              <span>Zoom</span>
-            </button>
+            <!-- Tap-to-Zoom & Wishlist Pills -->
+            <div class="absolute top-3.5 right-3.5 flex items-center gap-1.5 z-10">
+              <button type="button" id="pdpWishlistBtn" onclick="togglePdpWishlist()" class="bg-white/90 hover:bg-white backdrop-blur-md w-8 h-8 rounded-xl text-stone-700 shadow-md border border-amber-200/80 flex items-center justify-center transition-all" title="Save to Wishlist">
+                <i data-lucide="heart" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="openPdpLightbox()" class="bg-white/90 hover:bg-white backdrop-blur-md px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-stone-900 shadow-md border border-amber-200/80 flex items-center gap-1 transition-all">
+                <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-amber-700"></i>
+                <span>Zoom</span>
+              </button>
+            </div>
 
             <!-- Floating Video Button -->
             <button id="pdpVideoBtn" onclick="playCurrentVideo()" class="hidden absolute bottom-10 right-3.5 px-3.5 py-2 bg-slate-950/85 hover:bg-black backdrop-blur-md text-white rounded-2xl text-[11px] font-bold flex items-center gap-1.5 shadow-xl transition-all border border-white/20 z-10">
@@ -1303,7 +1376,124 @@
     <p class="text-[11px] text-stone-400">Tap image to zoom • Swipe or use ← / → arrows to switch angles • Esc to close</p>
   </div>
 
+  <!-- Customer Registration, Profile & Order History Modal -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-[#fffdfa] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border-t-2 sm:border-2 border-amber-300 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-[#8b1d40] to-[#5e0f28] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-amber-400 text-stone-950 font-black flex items-center justify-center text-sm" id="accountAvatarInitials">👤</div>
+          <div>
+            <h3 class="font-serif text-base font-bold leading-tight" id="accountModalTitle">Customer Registration &amp; Profile</h3>
+            <p class="text-[11px] text-amber-200" id="accountModalSubtitle">Save details once for 1-tap Order PDFs</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Account Tabs -->
+      <div class="flex border-b border-amber-200 bg-amber-50/60 text-xs font-bold">
+        <button type="button" id="accTabProfileBtn" onclick="switchAccountTab('profile')" class="flex-1 py-2.5 border-b-2 border-[#8b1d40] text-[#8b1d40] bg-white">👤 My Profile</button>
+        <button type="button" id="accTabOrdersBtn" onclick="switchAccountTab('orders')" class="flex-1 py-2.5 border-b-2 border-transparent text-stone-600">📦 Order History</button>
+      </div>
+
+      <!-- Tab 1: Registration / Profile Form -->
+      <div id="accTabProfile" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-stone-600 mb-1">Full Name *</label>
+            <input type="text" id="custRegName" placeholder="e.g. Meera Patel" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-amber-600 focus:outline-none font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-stone-600 mb-1">Mobile / WhatsApp *</label>
+            <input type="tel" id="custRegPhone" placeholder="10-digit number" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-amber-600 focus:outline-none font-semibold">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-stone-600 mb-1">City / State *</label>
+            <input type="text" id="custRegCity" placeholder="e.g. Surat, Gujarat" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-amber-600 focus:outline-none font-semibold">
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-stone-600 mb-1">Boutique / Shop (Optional)</label>
+            <input type="text" id="custRegFirm" placeholder="e.g. Shreeji Silk House" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-amber-600 focus:outline-none font-semibold">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-stone-600 mb-1">Delivery Address</label>
+          <textarea id="custRegAddress" rows="2" placeholder="House/Shop No., Street, Landmark, Pincode" class="w-full px-3.5 py-2 rounded-xl bg-white border border-stone-300 focus:border-amber-600 focus:outline-none font-medium"></textarea>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+          <div>
+            <span class="font-bold text-stone-900 block">Preferred Showroom Theme</span>
+            <span class="text-[10px] text-stone-600">Switch between Saurashtra Sarees &amp; Keya Fashion</span>
+          </div>
+          <select id="custFirmSelect" onchange="switchAppFirmTheme(this.value)" class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-bold text-stone-900">
+            <option value="saurashtra">Saurashtra Sarees</option>
+            <option value="keya">Keya Fashion</option>
+          </select>
+        </div>
+
+        <button type="button" onclick="saveCustomerRegistration()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#8b1d40] to-[#b02552] hover:opacity-95 text-white font-bold text-sm shadow-lg transition-all">
+          ✓ Save Profile &amp; Continue Shopping
+        </button>
+      </div>
+
+      <!-- Tab 2: Saved Order History -->
+      <div id="accTabOrders" class="hidden p-5 overflow-y-auto space-y-3 text-xs max-h-96">
+        <div id="custOrderHistoryList" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories Quick Explorer Bottom Sheet -->
+  <div id="categoriesSheetModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border-t-2 sm:border-2 border-amber-300 shadow-2xl max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-stone-900">🧵 Browse Saree Fabrics</h3>
+        <button type="button" onclick="closeCategoriesSheet()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="categoriesSheetBody" class="p-4 overflow-y-auto grid grid-cols-2 gap-2.5 text-xs">
+        <!-- Populated dynamically from catalogs -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Native Mobile App Bottom Navigation Bar -->
+  <nav id="appBottomNav" aria-label="App Navigation" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-amber-200/90 shadow-[0_-6px_24px_rgba(0,0,0,0.08)] px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+      <button type="button" onclick="appNavGo('shop')" id="navBtn-shop" class="flex flex-col items-center justify-center py-1 rounded-xl text-[#8b1d40] font-bold transition-all">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] mt-0.5">Shop</span>
+      </button>
+      <button type="button" onclick="appNavGo('categories')" id="navBtn-categories" class="flex flex-col items-center justify-center py-1 rounded-xl text-stone-500 font-medium transition-all">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        <span class="text-[10px] mt-0.5">Fabrics</span>
+      </button>
+      <button type="button" onclick="appNavGo('wishlist')" id="navBtn-wishlist" class="relative flex flex-col items-center justify-center py-1 rounded-xl text-stone-500 font-medium transition-all">
+        <i data-lucide="heart" class="w-5 h-5"></i>
+        <span class="text-[10px] mt-0.5">Wishlist</span>
+        <span id="navWishlistBadge" class="hidden absolute top-0.5 right-3 bg-rose-600 text-white text-[8px] font-black px-1 rounded-full">0</span>
+      </button>
+      <button type="button" onclick="toggleCartModal()" id="navBtn-bag" class="relative flex flex-col items-center justify-center py-1 rounded-xl text-stone-500 font-medium transition-all">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span class="text-[10px] mt-0.5">Bag</span>
+        <span id="navCartBadge" class="hidden absolute top-0.5 right-3 bg-amber-600 text-white text-[8px] font-black px-1 rounded-full">0</span>
+      </button>
+      <button type="button" onclick="openAccountModal()" id="navBtn-account" class="flex flex-col items-center justify-center py-1 rounded-xl text-stone-500 font-medium transition-all">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span id="navAccountLabel" class="text-[10px] mt-0.5 truncate max-w-[54px]">Account</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- Main Application Script -->
-  <script src="app.js?v=20261130-01"></script>
+  <script src="app.js?v=20261205-01"></script>
 </body>
 </html>
