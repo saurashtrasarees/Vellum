@@ -82,9 +82,10 @@ fun HomeScreen(vm: VellumViewModel) {
                             painter = painterResource(id = R.drawable.logo_saurashtra),
                             contentDescription = "Logo",
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(8.dp)),
-                            contentScale = ContentScale.Crop
+                                .width(88.dp)
+                                .height(36.dp)
+                                .clip(RoundedCornerShape(6.dp)),
+                            contentScale = ContentScale.Fit
                         )
                         Spacer(Modifier.width(10.dp))
                         Column {
