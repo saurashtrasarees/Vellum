@@ -1378,32 +1378,30 @@ function renderCatalogGrid() {
           </div>
         </div>
 
-        <!-- Content Area -->
-        <div class="p-3 sm:p-5 flex-1 flex flex-col justify-between space-y-2 sm:space-y-3.5">
+        <!-- Content Area (Clean E-Com: Title, SKU, Drape/Fabric, Colors, Price) -->
+        <div class="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between space-y-2">
           
           <div>
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[9px] sm:text-[10px] font-extrabold tracking-wider text-stone-600 uppercase truncate">${cat.category}</span>
-              <span class="text-[9px] sm:text-[10px] font-mono text-stone-600 font-bold shrink-0">${cat.code}</span>
-            </div>
-            
-            <h3 onclick="navigateToProduct('${cat.id}')" class="font-serif text-sm sm:text-lg font-bold text-slate-900 group-hover:text-brand-maroon transition-colors line-clamp-1 cursor-pointer mt-0.5">
+            <h3 onclick="navigateToProduct('${cat.id}')" class="font-serif text-sm sm:text-base font-bold text-stone-900 group-hover:text-brand-maroon transition-colors line-clamp-1 cursor-pointer">
               ${cat.name}
             </h3>
+            <p class="text-[10px] sm:text-[11px] text-stone-500 truncate mt-0.5">
+              <span class="font-mono font-bold text-stone-700">${cat.code}</span> • ${cat.category}
+            </p>
 
-            <!-- Color Variants Swatches Strip with Tooltips (Excludes 000 cover) -->
-            <div class="mt-2 sm:mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <!-- Color Variants Swatches Strip -->
+            <div class="mt-2 pt-1.5 border-t border-stone-100 flex items-center justify-between">
               <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
                 ${colorways.slice(0, 5).map((d, dIdx) => {
                   const dColor = getAccurateColor(d.color, d.colorHex);
                   const isColorSold = window.vellumAdapter && window.vellumAdapter.getColorStock(cat.id, d.code) === 'sold_out';
                   return `
                     <div class="swatch-wrapper">
-                      <span class="swatch-tooltip">Design ${d.code}: ${dColor.label} ${isColorSold ? '(Sold Out)' : ''}</span>
+                      <span class="swatch-tooltip">${d.code}: ${dColor.label}</span>
                       <button 
                         type="button"
                         onclick="event.stopPropagation(); switchCardDesign('${cat.id}', ${dIdx})" 
-                        class="card-dot-${cat.id} ${isColorSold ? 'is-sold-out' : ''} w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-white shadow-xs inline-block transition-transform hover:scale-125 ${dIdx === 0 ? 'ring-2 ring-stone-900 scale-110' : 'opacity-85'}"
+                        class="card-dot-${cat.id} ${isColorSold ? 'is-sold-out' : ''} w-3.5 h-3.5 rounded-full border border-white shadow-xs inline-block transition-transform hover:scale-125 ${dIdx === 0 ? 'ring-2 ring-stone-900 scale-110' : 'opacity-85'}"
                         style="background-color: ${dColor.hex};"
                       ></button>
                     </div>
@@ -1413,70 +1411,32 @@ function renderCatalogGrid() {
                   <span class="text-[9px] font-bold text-stone-600 ml-0.5">+${colorways.length - 5}</span>
                 ` : ''}
               </div>
-
-              <span id="card-design-${cat.id}" class="hidden sm:inline text-[10px] font-semibold text-slate-500 truncate max-w-[100px]">
-                ${coverHero.hasZeroCover ? 'Overview' : `Design ${firstDesign.code || '101'}`}
-              </span>
+              <span id="card-design-${cat.id}" class="hidden">${firstDesign.code || '101'}</span>
             </div>
           </div>
 
-          <!-- Commercial Pricing Block (Hierarchy: 1. Prime, 2. Wholesale, 3. Retail) -->
-          <div class="pt-2 sm:pt-3 border-t border-slate-100">
-            ${isAllRatesUser ? `
-              <!-- Multi-Rate Matrix for Staff / All-Rate Users -->
-              <div class="bg-slate-50 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 border border-slate-200/80 space-y-1">
-                <div class="flex items-center justify-between text-[10px] sm:text-[11px]">
-                  <span class="text-amber-900 font-bold">1. Prime Rate:</span>
-                  <span class="font-price font-bold text-amber-900">₹${primeRate}</span>
-                </div>
-                <div class="flex items-center justify-between text-[10px] sm:text-[11px]">
-                  <span class="text-emerald-700 font-bold">2. Wholesale Rate:</span>
-                  <span class="font-price font-bold text-emerald-700">₹${wholesaleRate}</span>
-                </div>
-                <div class="flex items-center justify-between text-[10px] sm:text-[11px] pt-0.5 border-t border-slate-200">
-                  <span class="text-purple-900 font-bold">3. Retail / MRP:</span>
-                  <span class="font-price font-extrabold text-stone-900">₹${retailRate}</span>
-                </div>
-              </div>
-            ` : `
-              <!-- Single Rate Display (Luxury Gold Jewel Badge) -->
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-gradient-to-r from-amber-50/90 via-white to-amber-50/50 border border-amber-300/80 shadow-xs">
-                <div>
-                  <span class="text-[9px] sm:text-[10px] text-amber-900 font-extrabold uppercase tracking-wide block">
-                    ${state.currentRole === 'prime' ? '👑 Prime Wholesale' : (state.currentRole === 'wholesale' ? '🏢 Mill Wholesale' : '🏷️ Catalog MRP')}
-                  </span>
-                  <p class="font-price text-base sm:text-xl font-black text-stone-900 leading-tight mt-0.5">
-                    ₹${getActiveRate(cat)} <span class="text-[10px] font-sans font-bold text-stone-500">/ saree</span>
-                  </p>
-                </div>
-                <span class="text-[9px] sm:text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full font-bold shadow-xs">🟢 In Stock</span>
-              </div>
-            `}
+          <!-- Clean Price & Quick Bag Row (No In Stock, No Catalog MRP, No View Details) -->
+          <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-1.5">
+            <span class="font-price text-base sm:text-lg font-black text-[#8b1d40] tracking-tight">
+              ₹${getActiveRate(cat)}
+            </span>
 
-            <!-- 1-Click Action Buttons -->
-            <div class="flex items-center gap-1.5 sm:gap-2 mt-2.5 sm:mt-3">
+            <div class="flex items-center gap-1.5">
               <button 
-                onclick="navigateToProduct('${cat.id}')" 
-                class="flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-lg sm:rounded-xl bg-white border border-amber-300 text-stone-800 hover:bg-stone-900 hover:text-white text-[11px] sm:text-xs font-bold transition-all text-center flex items-center justify-center gap-1 shadow-xs"
+                onclick="event.stopPropagation(); addCatalogCardToCart('${cat.id}')" 
+                title="Add to Bag" 
+                class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-[11px] transition-all flex items-center gap-1 shrink-0"
               >
-                <span>View Details</span>
-                <i data-lucide="arrow-right" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-amber-800"></i>
+                <span>Add</span>
               </button>
 
               <button 
-                onclick="addCatalogCardToCart('${cat.id}')" 
-                title="Add Saree to Order Cart" 
-                class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 transition-all flex items-center justify-center shrink-0"
-              >
-                <i data-lucide="shopping-bag" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-              </button>
-
-              <button 
-                onclick="sendStaffWhatsApp('${cat.code}', 'Design ${firstDesign.code} (${activeColorObj.label})', ${getActiveRate(cat)})" 
+                onclick="event.stopPropagation(); sendStaffWhatsApp('${cat.code}', '${firstDesign.code} (${activeColorObj.label})', ${getActiveRate(cat)})" 
                 title="Inquire on WhatsApp" 
-                class="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-700 transition-all flex items-center justify-center shrink-0"
+                class="p-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-700 transition-all flex items-center justify-center shrink-0"
               >
-                <i data-lucide="message-circle" class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"></i>
+                <i data-lucide="message-circle" class="w-3.5 h-3.5 fill-current"></i>
               </button>
             </div>
           </div>
@@ -3508,25 +3468,26 @@ function renderOccasionCarousels() {
   const bridal = state.catalogs.filter(c => /kanjivaram|paithani|banarasi/i.test(c.category || '') && getActiveRate(c) >= 799).slice(0, 8);
   const fastMovers = state.catalogs.filter(c => getActiveRate(c) <= 799).slice(0, 8);
 
-  const buildShelf = (title, badge, items) => {
+  const buildShelf = (title, badge, wrapClass, badgeClass, items) => {
     if (!items || items.length === 0) return '';
     return `
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="font-serif text-base sm:text-lg font-bold text-stone-900">${title}</h3>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-200">${badge}</span>
+      <div class="rounded-3xl p-3.5 sm:p-5 border shadow-xs space-y-3 ${wrapClass}">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-serif text-base sm:text-xl font-black text-stone-900">${title}</h3>
+          <span class="text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow-xs ${badgeClass}">${badge}</span>
         </div>
-        <div class="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-1">
+        <div class="flex items-stretch gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-1">
           ${items.map(item => `
-            <div onclick="navigateToProduct('${item.id}')" class="shrink-0 w-36 sm:w-44 bg-white rounded-2xl border border-amber-200/80 overflow-hidden shadow-xs cursor-pointer hover:shadow-md transition-all">
+            <div onclick="navigateToProduct('${item.id}')" class="shrink-0 w-36 sm:w-48 md:w-52 bg-white rounded-2xl border border-amber-200/80 overflow-hidden shadow-xs cursor-pointer hover:shadow-md transition-all flex flex-col justify-between">
               <div class="aspect-[3/4] bg-stone-100 relative overflow-hidden">
                 <img src="${getCatalogCoverHero(item).url}" referrerpolicy="no-referrer" alt="${item.name}" class="w-full h-full object-cover object-top" onerror="this.onerror=null;this.src='assets/saurashtra-sarees-logo.jpg';">
-                <span class="absolute bottom-1.5 right-1.5 bg-black/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">${getColorwayDesigns(item).length} Colors</span>
+                <span class="absolute top-2 left-2 bg-white/90 text-stone-900 text-[9px] font-black px-2 py-0.5 rounded-full shadow-xs">${item.shootType === 'model' ? '👗 Drape' : '🪡 Weave'}</span>
+                <span class="absolute bottom-2 right-2 bg-black/75 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">${getColorwayDesigns(item).length} Colors</span>
               </div>
-              <div class="p-2.5">
-                <p class="text-[9px] font-bold uppercase text-stone-500 truncate">${item.category}</p>
-                <p class="font-serif text-xs font-bold text-stone-900 truncate">${item.name}</p>
-                <p class="font-price text-sm font-black text-[#8b1d40] mt-0.5">₹${getActiveRate(item)}</p>
+              <div class="p-2.5 sm:p-3">
+                <p class="font-serif text-xs sm:text-sm font-bold text-stone-900 truncate">${item.name}</p>
+                <p class="text-[9px] sm:text-[10px] text-stone-500 truncate mt-0.5"><span class="font-mono font-bold text-stone-700">${item.code}</span> • ${item.category}</p>
+                <p class="font-price text-sm sm:text-base font-black text-[#8b1d40] mt-1">₹${getActiveRate(item)}</p>
               </div>
             </div>
           `).join('')}
@@ -3536,8 +3497,20 @@ function renderOccasionCarousels() {
   };
 
   container.innerHTML =
-    buildShelf('💍 Wedding &amp; Bridal Edit', 'Royal Silk', bridal) +
-    buildShelf('🔥 Fast-Moving Under ₹799', 'Best Value', fastMovers);
+    buildShelf(
+      '💍 Wedding &amp; Bridal Edit',
+      'Royal Silk',
+      'bg-gradient-to-br from-[#fbf0f3] via-amber-50/70 to-white border-rose-200/90',
+      'bg-[#8b1d40] text-white',
+      bridal
+    ) +
+    buildShelf(
+      '🔥 Fast-Moving Under ₹799',
+      'Best Value',
+      'bg-gradient-to-br from-emerald-50/80 via-amber-50/50 to-white border-emerald-200/90',
+      'bg-emerald-700 text-white',
+      fastMovers
+    );
 }
 
 function initRecentlyViewed() {
