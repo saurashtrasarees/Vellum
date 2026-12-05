@@ -891,3 +891,68 @@ function formatHeaderRow(sheet) {
   sheet.setFrozenRows(1);
   sheet.setFrozenColumns(1);
 }
+
+// ==============================================================================
+// 5. OPTION C: HYBRID SHEET -> FIREBASE FIRESTORE AUTO-SYNC
+// ==============================================================================
+
+/**
+ * Pushes Catalog_Master rows to Firebase Firestore (`catalogs` collection).
+ * Setup: In Apps Script -> Project Settings -> Script Properties, add:
+ *   FIREBASE_PROJECT_ID = <your-firebase-project-id>
+ *   FIREBASE_API_KEY    = <your-firebase-web-api-key> (optional if public rules or OAuth)
+ */
+function syncSheetToFirestore() {
+  const props = PropertiesService.getScriptProperties();
+  const projectId = props.getProperty('FIREBASE_PROJECT_ID');
+  if (!projectId) {
+    Logger.log('Option C Firestore Sync skipped: Set FIREBASE_PROJECT_ID in Script Properties.');
+    return { synced: 0, skipped: true };
+  }
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Catalog_Master');
+  if (!sheet) return { synced: 0, error: 'Catalog_Master sheet not found' };
+
+  const data = sheet.getDataRange().getValues();
+  const apiKey = props.getProperty('FIREBASE_API_KEY');
+  const keyParam = apiKey ? `?key=${encodeURIComponent(apiKey)}` : '';
+  let pushed = 0;
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    const code = String(row[0] || '').trim();
+    if (!code) continue;
+
+    const docId = code.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/catalogs/${docId}${keyParam}`;
+    const payload = {
+      fields: {
+        code: { stringValue: code },
+        name: { stringValue: String(row[1] || code) },
+        fabric: { stringValue: String(row[2] || '') },
+        shootType: { stringValue: String(row[3] || '').toLowerCase().includes('table') ? 'table' : 'model' },
+        retailRate: { integerValue: String(parseInt(row[6], 10) || 999) },
+        wholesaleRate: { integerValue: String(parseInt(row[5], 10) || 869) },
+        resellerRate: { integerValue: String(parseInt(row[4], 10) || 799) },
+        status: { stringValue: String(row[7] || 'Ready to dispatch') },
+        heroImageUrl: { stringValue: String(row[10] || '') },
+        driveFolderUrl: { stringValue: String(row[11] || '') }
+      }
+    };
+
+    const res = UrlFetchApp.fetch(url, {
+      method: 'patch',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() >= 200 && res.getResponseCode() < 300) {
+      pushed++;
+    } else {
+      Logger.log(`Firestore sync error for ${code}: ${res.getContentText()}`);
+    }
+  }
+
+  Logger.log(`Option C Firestore Sync complete: ${pushed} catalogs pushed.`);
+  return { synced: pushed };
+}
